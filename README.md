@@ -1,6 +1,6 @@
-# IGNITE // 抖音自动续火花守护工具
+# IGNITE // 抖音自动续火花工具
 
-> Powered by **Z1e** · 极简暗黑极客风 Windows 桌面工具，专为没空手动续火花的人打造。
+> Powered by **Z1e** · Windows 桌面工具，适用于没空手动续火花的人。
 
 ## 核心特性
 
