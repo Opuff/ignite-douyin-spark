@@ -1,0 +1,16 @@
+{
+  "name": "ignite-worker",
+  "version": "1.0.0",
+  "description": "IGNITE Douyin Spark Worker (Powered by Z1e)",
+  "main": "douyin-mvp.js",
+  "scripts": {
+    "start": "node server.js",
+    "browsers": "node douyin-mvp.js browsers",
+    "login": "node douyin-mvp.js login --browser=edge",
+    "inspect": "node douyin-mvp.js inspect --browser=edge",
+    "help": "node douyin-mvp.js help"
+  },
+  "dependencies": {
+    "playwright-core": "^1.59.1"
+  }
+}

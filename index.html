@@ -1,0 +1,2975 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IGNITE // Powered by Z1e</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230D0F12' stroke='%2300E5C3' stroke-width='1.2'/%3E%3Cpath d='M12 4.2c1.8 3.6 5 5.4 5 9.5a5 5 0 1 1-10 0c0-2.7 1.8-5 3.1-6.8.3 1.6 1.4 2.2 1.4 2.2s.5-2.5.5-4.9z' fill='%2300E5C3'/%3E%3C/svg%3E" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --bg-main: #0D0F12;
+      --panel-alpha: 0.92;
+      --border: #232730;
+      --accent: #00E5C3;
+      --text-primary: #E8ECF2;
+      --text-secondary: #8A93A2;
+      --text-muted: #525A69;
+    }
+
+    * { box-sizing: border-box; user-select: none; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background-color: #0D0F12;
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    /* Crisp monospace Latin/digits + clean PingFang/YaHei Chinese (NEVER SimSun) */
+    .font-mono-tech {
+      font-family: "JetBrains Mono", "Cascadia Code", "Fira Code", Consolas, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #262B36; border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3A4354; }
+
+    /* ========================================================= */
+    /* BACKGROUND RENDER LAYERS (ZERO NOISE / ZERO MOSAIC)       */
+    /* ========================================================= */
+    #bg-glow-layer {
+      background:
+        radial-gradient(680px circle at 14% 0%, rgba(0, 229, 195, 0.16), transparent 58%),
+        radial-gradient(620px circle at 88% 100%, rgba(56, 108, 168, 0.26), transparent 60%),
+        linear-gradient(145deg, #131922 0%, #0E1218 52%, #101720 100%);
+      transition: opacity 320ms ease;
+    }
+
+    #bg-custom-img {
+      background-size: cover;
+      background-position: center;
+      transition: opacity 300ms ease;
+    }
+
+    /* ========================================================= */
+    /* BOOT OVERLAY: SLIM WIDESCREEN · PURE ENGLISH · NO SKIP    */
+    /* ========================================================= */
+    #boot-overlay {
+      transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1), transform 460ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #boot-overlay.boot-hidden {
+      opacity: 0;
+      transform: scale(1.02);
+      pointer-events: none;
+    }
+
+    @keyframes sheen-sweep {
+      0% { transform: translateX(-120%) skewX(-20deg); }
+      100% { transform: translateX(360%) skewX(-20deg); }
+    }
+    .bar-sheen::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 34%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.72), transparent);
+      animation: sheen-sweep 1s linear infinite;
+    }
+
+    @keyframes boot-pulse {
+      0%, 100% { opacity: 0.9; filter: drop-shadow(0 0 6px rgba(0, 229, 195, 0.7)); }
+      50% { opacity: 1; filter: drop-shadow(0 0 12px rgba(0, 229, 195, 1)); }
+    }
+    .boot-mark { animation: boot-pulse 1.6s ease-in-out infinite; }
+
+    /* ========================================================= */
+    /* STAGGERED ENTRANCE                                        */
+    /* ========================================================= */
+    .stagger {
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 360ms cubic-bezier(0.22, 1, 0.36, 1), transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .app-ready .stagger { opacity: 1; transform: translateY(0); }
+    .app-ready .s-1 { transition-delay: 20ms; }
+    .app-ready .s-2 { transition-delay: 80ms; }
+    .app-ready .s-3 { transition-delay: 140ms; }
+
+    /* ========================================================= */
+    /* SLEEK CARDS                                               */
+    /* ========================================================= */
+    .panel-card {
+      position: relative;
+      background: rgba(21, 24, 30, var(--panel-alpha));
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      overflow: hidden;
+      transition: border-color 180ms ease, box-shadow 220ms ease;
+    }
+    .panel-card:hover {
+      border-color: rgba(0, 229, 195, 0.30);
+      box-shadow: 0 0 18px rgba(0, 229, 195, 0.05);
+    }
+
+    .panel-card.mod-on { border-color: rgba(0, 229, 195, 0.22); }
+    .panel-card.mod-on::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 10px;
+      bottom: 10px;
+      width: 2px;
+      background: #00E5C3;
+      box-shadow: 0 0 8px rgba(0, 229, 195, 0.8);
+      border-radius: 0 2px 2px 0;
+    }
+
+    /* ========================================================= */
+    /* BILINGUAL BUTTONS                                         */
+    /* ========================================================= */
+    .btn-bi {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: rgba(21, 24, 30, 0.92);
+      color: var(--text-primary);
+      cursor: pointer;
+      overflow: hidden;
+      transition: border-color 160ms ease, background-color 160ms ease, box-shadow 180ms ease, transform 140ms ease;
+    }
+    .btn-bi:hover {
+      border-color: rgba(0, 229, 195, 0.45);
+      background: #1B2029;
+      box-shadow: 0 0 16px rgba(0, 229, 195, 0.11);
+      transform: translateY(-0.5px);
+    }
+    .btn-bi:active { transform: translateY(0.5px) scale(0.985); }
+
+    @keyframes subtle-beam {
+      0% { transform: translateX(-150%) skewX(-24deg); }
+      40%, 100% { transform: translateX(280%) skewX(-24deg); }
+    }
+    .btn-bi-primary {
+      background: rgba(0, 229, 195, 0.12);
+      border-color: rgba(0, 229, 195, 0.55);
+      box-shadow: 0 0 18px rgba(0, 229, 195, 0.13);
+    }
+    .btn-bi-primary::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 40%;
+      background: linear-gradient(90deg, transparent, rgba(0, 229, 195, 0.24), transparent);
+      animation: subtle-beam 3.8s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .btn-bi-primary:hover {
+      background: rgba(0, 229, 195, 0.18);
+      border-color: #00E5C3;
+      box-shadow: 0 0 24px rgba(0, 229, 195, 0.24);
+    }
+
+    .btn-bi-running {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.58);
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.15);
+    }
+    .btn-bi-running:hover {
+      border-color: #F59E0B;
+      box-shadow: 0 0 24px rgba(245, 158, 11, 0.25);
+    }
+
+    .bi-stack { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.1; }
+    .bi-cn { font-size: 12px; font-weight: 500; letter-spacing: 0.01em; }
+    .bi-en {
+      font-size: 8.5px;
+      font-family: "JetBrains Mono", Consolas, monospace;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+    .btn-bi-primary .bi-en { color: rgba(0, 229, 195, 0.9); }
+    .btn-bi-running .bi-en { color: rgba(251, 191, 36, 0.9); }
+
+    @keyframes ripple {
+      from { transform: translate(-50%, -50%) scale(0); opacity: 0.4; }
+      to { transform: translate(-50%, -50%) scale(3); opacity: 0; }
+    }
+    .btn-ripple {
+      position: absolute;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: rgba(0, 229, 195, 0.4);
+      pointer-events: none;
+      animation: ripple 450ms ease-out forwards;
+    }
+
+    /* ========================================================= */
+    /* TOP SLIDING TAB INDICATOR                                 */
+    /* ========================================================= */
+    .top-tab {
+      position: relative;
+      padding: 5px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      color: #8A93A2;
+      cursor: pointer;
+      transition: color 160ms ease, background-color 160ms ease;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .top-tab:hover { color: #E8ECF2; background: rgba(255, 255, 255, 0.03); }
+    .top-tab.active { color: #E8ECF2; }
+
+    #tab-indicator {
+      position: absolute;
+      bottom: -7px;
+      height: 2px;
+      background: #00E5C3;
+      border-radius: 2px;
+      box-shadow: 0 0 8px rgba(0, 229, 195, 0.85);
+      transition: left 240ms cubic-bezier(0.22, 1, 0.36, 1), width 240ms cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    /* ========================================================= */
+    /* 120FPS CONTINUOUS CUSTOM SLIDERS                          */
+    /* ========================================================= */
+    .smooth-slider {
+      position: relative;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      touch-action: none;
+    }
+    .smooth-slider-track {
+      position: relative;
+      width: 100%;
+      height: 3.5px;
+      border-radius: 99px;
+      background: #232730;
+      overflow: hidden;
+    }
+    .smooth-slider-fill {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(0, 229, 195, 0.65), #00E5C3);
+      transform-origin: left center;
+      will-change: transform;
+    }
+    .smooth-slider-thumb {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: 12px;
+      height: 12px;
+      margin-left: -6px;
+      margin-top: -6px;
+      border-radius: 3.5px;
+      background: #00E5C3;
+      border: 2px solid #0D0F12;
+      box-shadow: 0 0 10px rgba(0, 229, 195, 0.75);
+      will-change: left, transform;
+      transition: transform 120ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 120ms ease;
+    }
+    .smooth-slider:hover .smooth-slider-thumb,
+    .smooth-slider.dragging .smooth-slider-thumb {
+      transform: scale(1.24);
+      box-shadow: 0 0 16px rgba(0, 229, 195, 0.98);
+    }
+
+    /* Switch */
+    .switch-track {
+      position: relative;
+      width: 34px;
+      height: 18px;
+      border-radius: 999px;
+      background: #0D0F12;
+      border: 1px solid #2A303C;
+      cursor: pointer;
+      transition: background-color 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+      flex-shrink: 0;
+    }
+    .switch-track::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #656E7E;
+      transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 180ms ease, box-shadow 180ms ease;
+    }
+    .switch-track.checked {
+      background: rgba(0, 229, 195, 0.16);
+      border-color: #00E5C3;
+      box-shadow: 0 0 10px rgba(0, 229, 195, 0.25);
+    }
+    .switch-track.checked::after {
+      transform: translateX(16px);
+      background: #00E5C3;
+      box-shadow: 0 0 8px rgba(0, 229, 195, 0.85);
+    }
+
+    .acc-body {
+      display: grid;
+      grid-template-rows: 1fr;
+      transition: grid-template-rows 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+    }
+    .acc-body.collapsed { grid-template-rows: 0fr; opacity: 0; }
+    .acc-inner { overflow: hidden; }
+
+    @keyframes led-cyan {
+      0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(0, 229, 195, 0.55), 0 0 7px rgba(0, 229, 195, 0.8); }
+      50% { opacity: 0.5; box-shadow: 0 0 0 4px rgba(0, 229, 195, 0), 0 0 3px rgba(0, 229, 195, 0.4); }
+    }
+    .led-on { animation: led-cyan 2.2s infinite ease-in-out; }
+
+    @keyframes led-amber {
+      0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.55), 0 0 7px rgba(245, 158, 11, 0.85); }
+      50% { opacity: 0.45; box-shadow: 0 0 0 4px rgba(245, 158, 11, 0); }
+    }
+    .led-busy { animation: led-amber 1.2s infinite ease-in-out; }
+
+    @keyframes eq-idle { 0%, 100% { transform: scaleY(0.28); } 50% { transform: scaleY(0.8); } }
+    @keyframes eq-run  { 0%, 100% { transform: scaleY(0.32); } 50% { transform: scaleY(1); } }
+    .eq-bar {
+      width: 2px;
+      height: 10px;
+      border-radius: 99px;
+      background: #00E5C3;
+      transform-origin: bottom;
+      animation: eq-idle 1.4s ease-in-out infinite;
+    }
+    .eq-bar:nth-child(2) { animation-delay: 0.2s; }
+    .eq-bar:nth-child(3) { animation-delay: 0.4s; }
+    .eq-fast .eq-bar { animation: eq-run 0.4s ease-in-out infinite; }
+    .eq-fast .eq-bar:nth-child(2) { animation-delay: 0.1s; }
+    .eq-fast .eq-bar:nth-child(3) { animation-delay: 0.2s; }
+
+    @keyframes log-slide {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .log-row { animation: log-slide 150ms ease-out; user-select: text; }
+
+    @keyframes tab-fade {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .tab-fade { animation: tab-fade 200ms ease-out; }
+
+    @keyframes window-glide {
+      0% { left: -20%; opacity: 0; }
+      20% { opacity: 1; }
+      80% { opacity: 1; }
+      100% { left: 110%; opacity: 0; }
+    }
+    .schedule-glide::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 22px;
+      background: linear-gradient(90deg, transparent, rgba(0, 229, 195, 0.5), transparent);
+      animation: window-glide 2.8s linear infinite;
+    }
+
+    .minimal-input {
+      background: rgba(13, 15, 18, 0.9);
+      border: 1px solid #232730;
+      border-radius: 6px;
+      color: #E8ECF2;
+      padding: 6px 9px;
+      font-size: 12px;
+      outline: none;
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+      user-select: text;
+    }
+    .minimal-input:focus {
+      border-color: rgba(0, 229, 195, 0.55);
+      box-shadow: 0 0 0 2px rgba(0, 229, 195, 0.09);
+    }
+
+    .seg-btn {
+      padding: 4px 10px;
+      border-radius: 5px;
+      border: 1px solid #232730;
+      background: #0D0F12;
+      color: #8A93A2;
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: all 150ms ease;
+    }
+    .seg-btn:hover { color: #E8ECF2; border-color: #343B4A; }
+    .seg-btn.active {
+      color: #00E5C3;
+      border-color: rgba(0, 229, 195, 0.5);
+      background: rgba(0, 229, 195, 0.11);
+    }
+
+    .sender-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 0 5px;
+      border-radius: 4px;
+      background: rgba(0, 229, 195, 0.10);
+      border: 1px solid rgba(0, 229, 195, 0.28);
+      color: #00E5C3;
+      cursor: pointer;
+      transition: background-color 130ms ease, border-color 130ms ease;
+    }
+    .sender-chip:hover {
+      background: rgba(0, 229, 195, 0.22);
+      border-color: #00E5C3;
+    }
+
+    /* Render Theme Preset Tile */
+    .render-tile {
+      border: 1px solid #232730;
+      border-radius: 7px;
+      background: #0D0F12;
+      padding: 10px;
+      cursor: pointer;
+      transition: border-color 160ms ease, box-shadow 180ms ease;
+      text-align: left;
+    }
+    .render-tile:hover { border-color: #384152; }
+    .render-tile.active {
+      border-color: rgba(0, 229, 195, 0.65);
+      box-shadow: 0 0 16px rgba(0, 229, 195, 0.12);
+    }
+  </style>
+</head>
+
+<body id="app-root" class="h-screen w-screen overflow-hidden bg-[#0D0F12] text-[#E8ECF2] flex flex-col">
+
+  <!-- ========================================================= -->
+  <!-- DYNAMIC BACKGROUND LAYERS (CONTROLLED BY RENDER TAB)      -->
+  <!-- ========================================================= -->
+  <div id="bg-glow-layer" class="fixed inset-0 z-0 pointer-events-none opacity-0"></div>
+  <canvas id="bg-sparks-canvas" class="fixed inset-0 z-0 w-full h-full pointer-events-none opacity-0 transition-opacity duration-300"></canvas>
+  <div id="bg-custom-img" class="fixed inset-0 z-0 pointer-events-none opacity-0"></div>
+  <div id="bg-custom-dim" class="fixed inset-0 z-0 pointer-events-none bg-[#0D0F12] opacity-0 transition-opacity duration-200"></div>
+
+  <!-- ========================================================= -->
+  <!-- BOOT LOADER: SLIM WIDESCREEN · PURE ENGLISH · MANDATORY   -->
+  <!-- ========================================================= -->
+  <div id="boot-overlay" class="fixed inset-0 z-50 bg-[#0D0F12] flex items-center justify-center p-6">
+    <canvas id="boot-canvas" class="absolute inset-0 w-full h-full pointer-events-none opacity-80"></canvas>
+
+    <div class="relative z-10 w-full max-w-[430px] bg-[#15181E]/95 backdrop-blur-md border border-[#232730] rounded-[8px] px-5 py-4 shadow-[0_20px_64px_rgba(0,0,0,0.72)]">
+      <div class="flex items-center justify-between gap-3 mb-3">
+        <div class="flex items-center gap-2">
+          <svg viewBox="0 0 24 24" class="w-4 h-4 text-[#00E5C3] boot-mark shrink-0" fill="currentColor">
+            <path d="M12 2.5c2 4 5.5 6 5.5 10.5a5.5 5.5 0 1 1-11 0c0-3 2-5.5 3.5-7.5.3 1.8 1.5 2.5 1.5 2.5s.5-2.8.5-5.5z"/>
+          </svg>
+          <span id="boot-title" class="font-mono-tech text-[13px] font-semibold tracking-[0.2em] text-[#E8ECF2]">IGNITE</span>
+          <span class="font-mono-tech text-[9.5px] text-[#525A69]">2.4</span>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <span id="boot-status" class="font-mono-tech text-[10px] tracking-[0.14em] uppercase text-[#8A93A2]">LOADING CORE</span>
+          <span id="boot-pct" class="font-mono-tech text-[12px] font-semibold text-[#00E5C3] w-[36px] text-right">00%</span>
+        </div>
+      </div>
+
+      <div class="relative h-[3px] w-full bg-[#0A0C0F] rounded-full overflow-hidden">
+        <div id="boot-bar" class="bar-sheen relative h-full w-0 bg-[#00E5C3] rounded-full"
+             style="box-shadow: 0 0 14px rgba(0, 229, 195, 0.9);">
+          <div class="absolute right-0 top-0 bottom-0 w-2 bg-white/90 blur-[1px]"></div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between mt-2.5 font-mono-tech text-[9px] tracking-[0.12em] uppercase text-[#525A69]">
+        <span id="boot-sub">INIT DAEMON RUNTIME</span>
+        <span class="text-[#8A93A2]/80">POWERED BY Z1E</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- TOP BAR: SMALL LOGO + SLIDING TABS (INCLUDING RENDER)     -->
+  <!-- ========================================================= -->
+  <header id="app-titlebar" onmousedown="onTitlebarDrag(event)" class="relative z-10 h-11 shrink-0 bg-[#111419]/90 backdrop-blur-md border-b border-[#232730] px-3.5 flex items-center justify-between gap-2 stagger s-1 cursor-default">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="flex items-center gap-2 shrink-0">
+        <svg viewBox="0 0 24 24" class="w-4 h-4 text-[#00E5C3]" fill="currentColor" style="filter: drop-shadow(0 0 6px rgba(0,229,195,0.55));">
+          <path d="M12 2.5c2 4 5.5 6 5.5 10.5a5.5 5.5 0 1 1-11 0c0-3 2-5.5 3.5-7.5.3 1.8 1.5 2.5 1.5 2.5s.5-2.8.5-5.5z"/>
+        </svg>
+        <span class="font-mono-tech text-[12.5px] font-bold tracking-[0.18em] text-[#E8ECF2]">IGNITE</span>
+        <span id="live-badge" class="hidden px-1.5 py-0.5 rounded bg-[#00E5C3]/14 border border-[#00E5C3]/40 font-mono-tech text-[8.5px] text-[#00E5C3]">LIVE</span>
+      </div>
+
+      <div class="h-4 w-[1px] bg-[#232730] shrink-0"></div>
+
+      <nav id="top-nav" class="relative flex items-center gap-0.5 overflow-x-auto">
+        <button class="top-tab active" data-tab="modules" onclick="switchTab('modules', this)">
+          <span>控制</span>
+          <span class="hidden xl:inline font-mono-tech text-[9px] text-[#525A69]">MODULES</span>
+        </button>
+        <button class="top-tab" data-tab="targets" onclick="switchTab('targets', this)">
+          <span>白名单</span>
+          <span class="hidden xl:inline font-mono-tech text-[9px] text-[#525A69]">TARGETS</span>
+        </button>
+        <button class="top-tab" data-tab="phrases" onclick="switchTab('phrases', this)">
+          <span>语料</span>
+          <span class="hidden xl:inline font-mono-tech text-[9px] text-[#525A69]">PHRASES</span>
+        </button>
+        <button class="top-tab" data-tab="schedule" onclick="switchTab('schedule', this)">
+          <span>定时</span>
+          <span class="hidden xl:inline font-mono-tech text-[9px] text-[#525A69]">TIMER</span>
+        </button>
+        <button class="top-tab" data-tab="render" onclick="switchTab('render', this)">
+          <span>渲染</span>
+          <span class="hidden xl:inline font-mono-tech text-[9px] text-[#525A69]">RENDER</span>
+        </button>
+        <div id="tab-indicator"></div>
+      </nav>
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0">
+      <div class="hidden md:flex items-center gap-2 px-2.5 py-1 rounded-[6px] bg-[#0D0F12]/90 border border-[#232730]">
+        <span id="hdr-dot" class="w-1.5 h-1.5 rounded-full bg-[#00E5C3] led-on"></span>
+        <span id="hdr-state" class="font-mono-tech text-[9.5px] tracking-wider text-[#00E5C3]">STANDBY</span>
+        <span class="text-[#232730]">|</span>
+        <canvas id="hdr-wave" width="44" height="14" class="w-[44px] h-[14px]"></canvas>
+        <span id="hdr-ram" class="font-mono-tech text-[10px] text-[#8A93A2] w-[42px] text-right">14.2M</span>
+      </div>
+
+      <button onclick="replayBoot()" class="px-2 py-1 rounded-[6px] bg-[#15181E] border border-[#232730] hover:border-[#00E5C3]/45 transition-all cursor-pointer flex items-center gap-1.5" title="重播启动动画">
+        <svg viewBox="0 0 24 24" class="w-3 h-3 text-[#8A93A2]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>
+        </svg>
+        <span class="font-mono-tech text-[9px] tracking-wider text-[#8A93A2]">BOOT</span>
+      </button>
+
+      <div class="flex items-center gap-1 pl-1.5 border-l border-[#232730]">
+        <button onclick="nativeWinAction('minimize')" class="w-6 h-6 rounded-[5px] flex items-center justify-center text-[#8A93A2] hover:bg-[#1C2029] hover:text-[#E8ECF2] transition-colors cursor-pointer" title="最小化至托盘">
+          <svg viewBox="0 0 16 16" class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="1.6"><line x1="3" y1="8.5" x2="13" y2="8.5"/></svg>
+        </button>
+        <button onclick="nativeWinAction('close')" class="w-6 h-6 rounded-[5px] flex items-center justify-center text-[#8A93A2] hover:bg-red-500/20 hover:text-red-400 transition-colors cursor-pointer" title="隐藏至托盘（右键托盘彻底退出）">
+          <svg viewBox="0 0 16 16" class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="1.6"><line x1="4" y1="4" x2="12" y2="12"/><line x1="12" y1="4" x2="4" y2="12"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- WORKSPACE: LEFT PANELS + RIGHT INTERACTIVE CONSOLE        -->
+  <!-- ========================================================= -->
+  <div class="relative z-10 flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
+
+    <!-- MAIN CONTENT PANE -->
+    <main class="flex-1 min-w-0 min-h-0 overflow-y-auto p-3.5 space-y-3 stagger s-2">
+
+      <!-- ================================================= -->
+      <!-- TAB 1: MODULES                                    -->
+      <!-- ================================================= -->
+      <section id="tab-modules" class="space-y-3">
+
+        <!-- Slim Action Bar -->
+        <div class="panel-card p-3">
+          <div class="flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-burst" onclick="ripple(event, this); toggleBurst()" class="btn-bi btn-bi-primary">
+                <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 text-[#00E5C3] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                </svg>
+                <div class="bi-stack">
+                  <span id="btn-burst-cn" class="bi-cn">补火</span>
+                  <span id="btn-burst-en" class="bi-en">RUN BURST</span>
+                </div>
+              </button>
+
+              <button id="btn-sync-inbox" onclick="ripple(event, this); onSyncOrSimInbox()" class="btn-bi">
+                <div class="bi-stack">
+                  <span id="btn-sync-cn" class="bi-cn">模拟来信</span>
+                  <span id="btn-sync-en" class="bi-en">SIM INBOX</span>
+                </div>
+              </button>
+
+              <button id="btn-login" onclick="ripple(event, this); onLoginAction()" class="btn-bi hidden">
+                <div class="bi-stack">
+                  <span class="bi-cn">扫码登录</span>
+                  <span class="bi-en">QR LOGIN</span>
+                </div>
+              </button>
+
+              <button onclick="ripple(event, this); checkSession()" class="btn-bi">
+                <div class="bi-stack">
+                  <span class="bi-cn">检测登录</span>
+                  <span class="bi-en">SESSION</span>
+                </div>
+              </button>
+            </div>
+
+            <div class="flex items-center gap-3 font-mono-tech text-[11px] text-[#8A93A2]">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[#525A69]">TODAY</span>
+                <span id="stat-sparks" class="text-[#00E5C3] font-semibold">4/6</span>
+              </div>
+              <span class="text-[#232730]">|</span>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[#525A69]">NEXT</span>
+                <span id="stat-cd" class="text-[#E8ECF2]">02:34:18</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="burst-bar-wrap" class="hidden mt-3 pt-2.5 border-t border-[#232730]">
+            <div class="flex items-center justify-between text-[11px] mb-1.5">
+              <span id="burst-label" class="text-[#8A93A2]">准备执行...</span>
+              <span id="burst-pct" class="font-mono-tech text-[#00E5C3]">0%</span>
+            </div>
+            <div class="relative h-[3px] w-full bg-[#0A0C0F] rounded-full overflow-hidden">
+              <div id="burst-bar" class="bar-sheen relative h-full w-0 bg-[#00E5C3] transition-all duration-300" style="box-shadow: 0 0 10px rgba(0,229,195,0.85);"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2-Column Independent Masonry Stacks (Zero stretch gap when collapsing any single card) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 items-start gap-2.5">
+
+          <!-- LEFT COLUMN -->
+          <div class="space-y-2.5">
+            <!-- MODULE 1: REAL DAILY AUTO-SPARK SCHEDULER -->
+            <div id="card-scheduler" class="panel-card mod-on">
+              <div class="px-3.5 py-2.5 flex items-center justify-between gap-2">
+                <button onclick="toggleAcc('acc-scheduler', 'ch-scheduler')" class="flex items-center gap-2.5 flex-1 text-left cursor-pointer min-w-0">
+                  <span id="led-scheduler" class="w-1.5 h-1.5 rounded-full bg-[#00E5C3] led-on shrink-0"></span>
+                  <div class="min-w-0">
+                    <div class="text-[12.5px] font-medium text-[#E8ECF2] leading-tight">定时自动续火</div>
+                    <div class="font-mono-tech text-[8.5px] tracking-[0.12em] uppercase text-[#8A93A2] mt-0.5">AUTO SCHEDULER</div>
+                  </div>
+                  <svg id="ch-scheduler" viewBox="0 0 16 16" class="w-3.5 h-3.5 text-[#525A69] ml-auto transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="1.6"><polyline points="4 6 8 10 12 6"/></svg>
+                </button>
+                <div id="sw-scheduler" class="switch-track checked" onclick="toggleMod(this, 'scheduler', '定时自动续火')"></div>
+              </div>
+
+              <div id="acc-scheduler" class="acc-body">
+                <div class="acc-inner">
+                  <div class="px-3.5 pb-3 pt-2 border-t border-[#232730]/75 space-y-2.5 text-[12px]">
+                    <div class="flex items-center justify-between px-2.5 py-1.5 rounded-[5px] bg-[#0D0F12] border border-[#232730]">
+                      <span class="text-[11px] text-[#8A93A2]">下次自动补火</span>
+                      <span id="sched-next-plan" class="font-mono-tech text-[11px] text-[#00E5C3]">待计算...</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                      <span class="text-[#8A93A2]">开机静默自启到托盘</span>
+                      <div id="sw-autostart" class="switch-track" onclick="toggleAutoStart(this)"></div>
+                    </div>
+                    <div class="flex items-center justify-between">
+                      <span class="text-[#8A93A2]">执行前自动同步火花名单</span>
+                      <div id="sw-autosync" class="switch-track checked" onclick="toggleAutoSync(this)"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- MODULE 2: THROTTLE -->
+            <div id="card-throttle" class="panel-card mod-on">
+              <div class="px-3.5 py-2.5 flex items-center justify-between gap-2">
+                <button onclick="toggleAcc('acc-throttle', 'ch-throttle')" class="flex items-center gap-2.5 flex-1 text-left cursor-pointer min-w-0">
+                  <span id="led-throttle" class="w-1.5 h-1.5 rounded-full bg-[#00E5C3] led-on shrink-0"></span>
+                  <div class="min-w-0">
+                    <div class="text-[12.5px] font-medium text-[#E8ECF2] leading-tight">发送节流</div>
+                    <div class="font-mono-tech text-[8.5px] tracking-[0.12em] uppercase text-[#8A93A2] mt-0.5">THROTTLE</div>
+                  </div>
+                  <svg id="ch-throttle" viewBox="0 0 16 16" class="w-3.5 h-3.5 text-[#525A69] ml-auto transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="1.6"><polyline points="4 6 8 10 12 6"/></svg>
+                </button>
+                <div class="switch-track checked" onclick="toggleMod(this, 'throttle', '发送节流')"></div>
+              </div>
+
+              <div id="acc-throttle" class="acc-body">
+                <div class="acc-inner">
+                  <div class="px-3.5 pb-3 pt-2 border-t border-[#232730]/75 space-y-2.5 text-[12px]">
+                    <div>
+                      <div class="flex items-center justify-between mb-1">
+                        <span class="text-[#8A93A2]">最小间隔 (防风控)</span>
+                        <span id="v-delay-min" class="font-mono-tech text-[11px] text-[#00E5C3]">1.5s</span>
+                      </div>
+                      <div class="smooth-slider" data-min="1" data-max="10" data-val="1.5" data-out="v-delay-min" data-prefix="" data-unit="s" data-decimals="1" data-label="最小间隔" data-throttle="min">
+                        <div class="smooth-slider-track"><div class="smooth-slider-fill"></div></div>
+                        <div class="smooth-slider-thumb"></div>
+                      </div>
+                    </div>
+                    <div>
+                      <div class="flex items-center justify-between mb-1">
+                        <span class="text-[#8A93A2]">最大随机间隔</span>
+                        <span id="v-delay-max" class="font-mono-tech text-[11px] text-[#00E5C3]">3.0s</span>
+                      </div>
+                      <div class="smooth-slider" data-min="1.5" data-max="15" data-val="3.0" data-out="v-delay-max" data-prefix="" data-unit="s" data-decimals="1" data-label="最大间隔" data-throttle="max">
+                        <div class="smooth-slider-track"><div class="smooth-slider-fill"></div></div>
+                        <div class="smooth-slider-thumb"></div>
+                      </div>
+                    </div>
+                    <div class="flex items-center justify-between">
+                      <span class="text-[#8A93A2]">浏览器引擎</span>
+                      <div class="flex gap-1">
+                        <button id="br-edge" onclick="setBrowser('edge')" class="seg-btn active">Edge</button>
+                        <button id="br-chrome" onclick="setBrowser('chrome')" class="seg-btn">Chrome</button>
+                      </div>
+                    </div>
+                    <div class="flex items-center justify-between">
+                      <span class="text-[#8A93A2]">跳过今日已续好友</span>
+                      <div id="sw-skip-today" class="switch-track checked" onclick="toggleSkipToday(this)"></div>
+                    </div>
+                    <div class="flex items-center justify-between">
+                      <span class="text-[#8A93A2]">遇验证码暂停提醒</span>
+                      <div class="switch-track checked" onclick="toggleSub(this, '验证码熔断')"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT COLUMN -->
+          <div class="space-y-2.5">
+            <!-- MODULE 3: AUTO REPLY + FOOLPROOF AI -->
+            <div id="card-reply" class="panel-card">
+            <div class="px-3.5 py-2.5 flex items-center justify-between gap-2">
+              <button onclick="toggleAcc('acc-reply', 'ch-reply')" class="flex items-center gap-2.5 flex-1 text-left cursor-pointer min-w-0">
+                <span id="led-reply" class="w-1.5 h-1.5 rounded-full bg-[#3A4252] shrink-0"></span>
+                <div class="min-w-0">
+                  <div class="text-[12.5px] font-medium text-[#E8ECF2] leading-tight">消息转发 & 接话</div>
+                  <div class="font-mono-tech text-[8.5px] tracking-[0.12em] uppercase text-[#8A93A2] mt-0.5">INBOX RELAY / API</div>
+                </div>
+                <svg id="ch-reply" viewBox="0 0 16 16" class="w-3.5 h-3.5 text-[#525A69] ml-auto transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="1.6"><polyline points="4 6 8 10 12 6"/></svg>
+              </button>
+              <div class="switch-track" onclick="toggleMod(this, 'reply', '消息接话')"></div>
+            </div>
+
+            <div id="acc-reply" class="acc-body">
+              <div class="acc-inner">
+                <div class="px-3.5 pb-3 pt-2 border-t border-[#232730]/75 space-y-2.5 text-[12px]">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[#8A93A2]">私信实时推送到控制台</span>
+                    <div class="switch-track checked" onclick="toggleSub(this, '私信转发控制台')"></div>
+                  </div>
+
+                  <div class="flex items-center justify-between">
+                    <span class="text-[#8A93A2]">回复模式</span>
+                    <div class="flex gap-1">
+                      <button id="mode-manual" onclick="setReplyMode('manual')" class="seg-btn active">手动</button>
+                      <button id="mode-pool" onclick="setReplyMode('pool')" class="seg-btn">语料</button>
+                      <button id="mode-api" onclick="setReplyMode('api')" class="seg-btn">AI 接话</button>
+                    </div>
+                  </div>
+
+                  <div id="api-config-box" class="acc-body collapsed">
+                    <div class="acc-inner">
+                      <div class="pt-2 mt-1 border-t border-[#232730]/70 space-y-2">
+                        <!-- One-click foolproof AI platform presets -->
+                        <div class="flex flex-wrap items-center gap-1">
+                          <button id="prov-deepseek" onclick="selectApiProvider('deepseek')" class="seg-btn active text-[10.5px] py-0.5 px-2">DeepSeek</button>
+                          <button id="prov-doubao" onclick="selectApiProvider('doubao')" class="seg-btn text-[10.5px] py-0.5 px-2">豆包</button>
+                          <button id="prov-kimi" onclick="selectApiProvider('kimi')" class="seg-btn text-[10.5px] py-0.5 px-2">Kimi</button>
+                          <button id="prov-silicon" onclick="selectApiProvider('silicon')" class="seg-btn text-[10.5px] py-0.5 px-2">硅基流动</button>
+                          <button id="prov-custom" onclick="selectApiProvider('custom')" class="seg-btn text-[10.5px] py-0.5 px-2">其他</button>
+                        </div>
+
+                        <!-- Always visible: single API Key row + TEST -->
+                        <div class="flex gap-1.5">
+                          <input id="api-key" type="password" placeholder="粘贴 API Key (sk-...)" oninput="saveApiInputs()" class="minimal-input flex-1 font-mono-tech text-[11px]" />
+                          <button onclick="toggleApiKeyVis()" class="px-2 rounded-[6px] bg-[#0D0F12] border border-[#232730] hover:border-[#00E5C3]/45 font-mono-tech text-[9.5px] text-[#8A93A2] cursor-pointer">EYE</button>
+                          <button onclick="testApiConn()" class="px-2.5 py-1 rounded-[6px] bg-[#00E5C3]/12 border border-[#00E5C3]/45 hover:bg-[#00E5C3]/22 text-[#00E5C3] font-mono-tech text-[10px] cursor-pointer">TEST</button>
+                        </div>
+
+                        <!-- Shown for Doubao (model/endpoint) or Custom (URL + model) or when toggled -->
+                        <div id="api-model-row" class="hidden">
+                          <input id="api-model" type="text" placeholder="模型名称 / 接入点 ID" oninput="saveApiInputs()" class="minimal-input w-full font-mono-tech text-[11px]" />
+                        </div>
+                        <div id="api-url-row" class="hidden">
+                          <input id="api-url" type="text" placeholder="接口地址 Base URL (https://.../v1)" oninput="saveApiInputs()" class="minimal-input w-full font-mono-tech text-[11px]" />
+                        </div>
+
+                        <div class="flex items-center justify-between text-[10px] text-[#525A69]">
+                          <span id="api-preset-hint">已自动配置 DeepSeek · 只需填密钥</span>
+                          <button id="api-adv-btn" onclick="toggleApiAdvanced()" class="text-[#8A93A2] hover:text-[#00E5C3] cursor-pointer">高级选项</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div class="flex items-center justify-between mb-1">
+                      <span class="text-[#8A93A2]">巡检频率</span>
+                      <span id="v-poll" class="font-mono-tech text-[11px] text-[#00E5C3]">20m</span>
+                    </div>
+                    <div class="smooth-slider" data-min="5" data-max="60" data-val="20" data-out="v-poll" data-prefix="" data-unit="m" data-decimals="0" data-label="巡检频率" data-poll="1">
+                      <div class="smooth-slider-track"><div class="smooth-slider-fill"></div></div>
+                      <div class="smooth-slider-thumb"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ================================================= -->
+      <!-- TAB 2: WHITELIST TARGETS + MANUAL CONTACT PICKER  -->
+      <!-- ================================================= -->
+      <section id="tab-targets" class="hidden space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <input id="target-search" type="text" placeholder="搜索白名单好友..." oninput="renderTargets()" class="minimal-input w-44" />
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button onclick="ripple(event, this); openContactPicker()" class="btn-bi btn-bi-primary py-1 px-2.5">
+              <div class="bi-stack">
+                <span class="bi-cn text-[11px]">挑选/添加联系人</span>
+                <span class="bi-en">PICK CONTACTS</span>
+              </div>
+            </button>
+            <button onclick="ripple(event, this); syncContactsNow(false)" class="btn-bi py-1 px-2.5">
+              <div class="bi-stack">
+                <span class="bi-cn text-[11px]">同步火花</span>
+                <span class="bi-en">SYNC SPARKS</span>
+              </div>
+            </button>
+            <button onclick="ripple(event, this); resetDemo()" class="btn-bi py-1 px-2.5">
+              <div class="bi-stack">
+                <span class="bi-cn text-[11px]">重置今日</span>
+                <span class="bi-en">RESET</span>
+              </div>
+            </button>
+          </div>
+        </div>
+        <div id="targets-list" class="space-y-1.5"></div>
+      </section>
+
+      <!-- ================================================= -->
+      <!-- TAB 3: PHRASES (SINGLE DEFAULT ITEM)              -->
+      <!-- ================================================= -->
+      <section id="tab-phrases" class="hidden space-y-2.5">
+        <div class="flex gap-2">
+          <input id="phrase-input" type="text" placeholder="添加一条消息..." class="minimal-input flex-1"
+                 onkeydown="if(event.key==='Enter') addPhrase()" />
+          <button onclick="ripple(event, this); addPhrase()" class="btn-bi btn-bi-primary py-1.5 px-3">
+            <div class="bi-stack">
+              <span class="bi-cn text-[11.5px]">添加</span>
+              <span class="bi-en">ADD</span>
+            </div>
+          </button>
+        </div>
+        <div id="phrases-list" class="space-y-1.5"></div>
+      </section>
+
+      <!-- ================================================= -->
+      <!-- TAB 4: SCHEDULE (EXACT INPUT + SYNCED SLIDERS)    -->
+      <!-- ================================================= -->
+      <section id="tab-schedule" class="hidden space-y-2.5">
+        <div class="panel-card p-4 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-[13px] font-medium text-[#E8ECF2]">触发时段</div>
+              <div class="font-mono-tech text-[9px] tracking-[0.12em] uppercase text-[#8A93A2] mt-0.5">SCHEDULE WINDOW</div>
+            </div>
+            <div class="flex items-center gap-2 font-mono-tech text-[12px]">
+              <input id="time-start-input" type="text" value="19:00" maxlength="5" placeholder="HH:MM"
+                     onchange="onTimeTextChange('start', this.value)"
+                     onkeydown="if(event.key==='Enter') this.blur()"
+                     class="minimal-input w-[68px] text-center font-mono-tech text-[#00E5C3]" />
+              <span class="text-[#525A69]">—</span>
+              <input id="time-end-input" type="text" value="22:30" maxlength="5" placeholder="HH:MM"
+                     onchange="onTimeTextChange('end', this.value)"
+                     onkeydown="if(event.key==='Enter') this.blur()"
+                     class="minimal-input w-[68px] text-center font-mono-tech text-[#00E5C3]" />
+              <span id="cross-day-tag" class="hidden px-1.5 py-0.5 rounded bg-[#00E5C3]/10 border border-[#00E5C3]/30 text-[9.5px] text-[#00E5C3]">跨天</span>
+            </div>
+          </div>
+
+          <!-- 24h Live Bar (supports normal & cross-midnight ranges like 23:00-02:30) -->
+          <div class="space-y-1.5">
+            <div id="timeline-bar" class="relative h-7 bg-[#0A0C0F] border border-[#232730] rounded-[5px] overflow-hidden">
+              <div id="tl-seg-1" class="schedule-glide absolute top-1 bottom-1 rounded-[3px] bg-[#00E5C3]/20 border border-[#00E5C3]/65 overflow-hidden"></div>
+              <div id="tl-seg-2" class="hidden schedule-glide absolute top-1 bottom-1 rounded-[3px] bg-[#00E5C3]/20 border border-[#00E5C3]/65 overflow-hidden"></div>
+            </div>
+            <div class="flex justify-between font-mono-tech text-[9.5px] text-[#525A69]">
+              <span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span>
+            </div>
+          </div>
+
+          <!-- Synced Smooth Sliders -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1 border-t border-[#232730]/75">
+            <div>
+              <div class="flex items-center justify-between mb-1 text-[11.5px]">
+                <span class="text-[#8A93A2]">开始时间滑块</span>
+                <span id="tl-start-readout" class="font-mono-tech text-[11px] text-[#00E5C3]">19:00</span>
+              </div>
+              <div id="slider-time-start" class="smooth-slider" data-time-role="start">
+                <div class="smooth-slider-track"><div class="smooth-slider-fill"></div></div>
+                <div class="smooth-slider-thumb"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1 text-[11.5px]">
+                <span class="text-[#8A93A2]">结束时间滑块</span>
+                <span id="tl-end-readout" class="font-mono-tech text-[11px] text-[#00E5C3]">22:30</span>
+              </div>
+              <div id="slider-time-end" class="smooth-slider" data-time-role="end">
+                <div class="smooth-slider-track"><div class="smooth-slider-fill"></div></div>
+                <div class="smooth-slider-thumb"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================= -->
+      <!-- TAB 5: RENDER (BACKGROUND & VISUAL CUSTOMIZATION) -->
+      <!-- ================================================= -->
+      <section id="tab-render" class="hidden space-y-3">
+        <div class="panel-card p-4 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-[13px] font-medium text-[#E8ECF2]">背景渲染</div>
+              <div class="font-mono-tech text-[9px] tracking-[0.12em] uppercase text-[#8A93A2] mt-0.5">RENDER // BACKGROUND</div>
+            </div>
+            <span id="render-mode-badge" class="font-mono-tech text-[10px] text-[#00E5C3]">PURE</span>
+          </div>
+
+          <!-- 4 Background Modes -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button id="bg-btn-pure" onclick="setBgMode('pure')" class="render-tile active">
+              <div class="h-10 rounded-[4px] bg-[#0D0F12] border border-[#232730] mb-2"></div>
+              <div class="text-[12px] font-medium text-[#E8ECF2]">纯黑</div>
+              <div class="font-mono-tech text-[8.5px] text-[#8A93A2] mt-0.5">PURE BLACK</div>
+            </button>
+
+            <button id="bg-btn-sparks" onclick="setBgMode('sparks')" class="render-tile">
+              <div class="h-10 rounded-[4px] bg-[#0D0F12] border border-[#232730] mb-2 relative overflow-hidden">
+                <span class="absolute left-3 top-3 w-1 h-1 rounded-full bg-[#00E5C3]"></span>
+                <span class="absolute left-10 top-6 w-1.5 h-1.5 rounded-full bg-[#00E5C3]/70"></span>
+                <span class="absolute right-4 top-2 w-1 h-1 rounded-full bg-[#00E5C3]/80"></span>
+                <span class="absolute right-8 bottom-2 w-1 h-1 rounded-full bg-[#00E5C3]/50"></span>
+              </div>
+              <div class="text-[12px] font-medium text-[#E8ECF2]">星尘粒子</div>
+              <div class="font-mono-tech text-[8.5px] text-[#8A93A2] mt-0.5">BOOT SPARKS</div>
+            </button>
+
+            <button id="bg-btn-glow" onclick="setBgMode('glow')" class="render-tile">
+              <div class="h-10 rounded-[4px] border border-[#232730] mb-2"
+                   style="background: radial-gradient(circle at 20% 20%, rgba(0,229,195,0.22), #0D0F12 72%);"></div>
+              <div class="text-[12px] font-medium text-[#E8ECF2]">石墨微光</div>
+              <div class="font-mono-tech text-[8.5px] text-[#8A93A2] mt-0.5">CLEAN GLOW</div>
+            </button>
+
+            <button id="bg-btn-custom" onclick="setBgMode('custom')" class="render-tile">
+              <div id="custom-tile-preview" class="h-10 rounded-[4px] bg-[#15181E] border border-dashed border-[#343C4B] mb-2 flex items-center justify-center font-mono-tech text-[9.5px] text-[#8A93A2] bg-cover bg-center">
+                IMG
+              </div>
+              <div class="text-[12px] font-medium text-[#E8ECF2]">自定义图片</div>
+              <div class="font-mono-tech text-[8.5px] text-[#8A93A2] mt-0.5">WALLPAPER</div>
+            </button>
+          </div>
+
+          <!-- Custom Wallpaper Upload & Controls -->
+          <div class="pt-3 border-t border-[#232730]/80 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <input id="bg-file-input" type="file" accept="image/*" class="hidden" onchange="onBgFileSelected(event)" />
+                <button onclick="ripple(event, this); document.getElementById('bg-file-input').click()" class="btn-bi btn-bi-primary py-1.5 px-3">
+                  <div class="bi-stack">
+                    <span class="bi-cn text-[11.5px]">选择背景图</span>
+                    <span class="bi-en">UPLOAD IMAGE</span>
+                  </div>
+                </button>
+                <button onclick="clearCustomBg()" class="btn-bi py-1.5 px-3">
+                  <div class="bi-stack">
+                    <span class="bi-cn text-[11.5px]">清除图片</span>
+                    <span class="bi-en">CLEAR</span>
+                  </div>
+                </button>
+              </div>
+              <span id="bg-file-name" class="font-mono-tech text-[10px] text-[#525A69]">未选择图片</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-[11.5px]">
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-[#8A93A2]">背景暗度</span>
+                  <span id="v-bg-dim" class="font-mono-tech text-[11px] text-[#00E5C3]">55%</span>
+                </div>
+                <div class="smooth-slider" data-min="0" data-max="90" data-val="55" data-out="v-bg-dim" data-prefix="" data-unit="%" data-decimals="0" data-label="背景暗度" data-render="dim">
+                  <div class="smooth-slider-track"><div class="smooth-slider-fill"></div></div>
+                  <div class="smooth-slider-thumb"></div>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-[#8A93A2]">背景模糊</span>
+                  <span id="v-bg-blur" class="font-mono-tech text-[11px] text-[#00E5C3]">4px</span>
+                </div>
+                <div class="smooth-slider" data-min="0" data-max="24" data-val="4" data-out="v-bg-blur" data-prefix="" data-unit="px" data-decimals="0" data-label="背景模糊" data-render="blur">
+                  <div class="smooth-slider-track"><div class="smooth-slider-fill"></div></div>
+                  <div class="smooth-slider-thumb"></div>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-[#8A93A2]">卡片不透明度</span>
+                  <span id="v-panel-alpha" class="font-mono-tech text-[11px] text-[#00E5C3]">92%</span>
+                </div>
+                <div class="smooth-slider" data-min="45" data-max="100" data-val="92" data-out="v-panel-alpha" data-prefix="" data-unit="%" data-decimals="0" data-label="卡片不透明度" data-render="alpha">
+                  <div class="smooth-slider-track"><div class="smooth-slider-fill"></div></div>
+                  <div class="smooth-slider-thumb"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ===================================================== -->
+    <!-- RIGHT: INTERACTIVE UNIFIED CONSOLE (ALL / CHAT MODES) -->
+    <!-- ===================================================== -->
+    <aside class="w-full lg:w-[375px] h-[250px] lg:h-auto shrink-0 bg-[#111419]/90 backdrop-blur-md border-t lg:border-t-0 lg:border-l border-[#232730] flex flex-col min-h-0 stagger s-3">
+      <div class="px-3 py-2 border-b border-[#232730] flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2">
+          <div id="console-eq" class="flex items-end gap-[2px] h-2.5">
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+          </div>
+          <span class="font-mono-tech text-[10.5px] font-semibold tracking-[0.14em] text-[#E8ECF2]">CONSOLE</span>
+        </div>
+
+        <div class="flex items-center gap-1">
+          <div class="flex items-center p-0.5 rounded-[5px] bg-[#0A0C0F] border border-[#232730]">
+            <button id="cmode-all" onclick="setConsoleMode('all')" class="px-2 py-0.5 rounded-[4px] font-mono-tech text-[9.5px] bg-[#00E5C3]/16 text-[#00E5C3] cursor-pointer transition-all">全部 ALL</button>
+            <button id="cmode-chat" onclick="setConsoleMode('chat')" class="px-2 py-0.5 rounded-[4px] font-mono-tech text-[9.5px] text-[#8A93A2] hover:text-[#E8ECF2] cursor-pointer transition-all">纯消息 CHAT</button>
+          </div>
+          <button onclick="clearLogs()" class="px-1.5 py-1 rounded-[5px] bg-[#15181E] border border-[#232730] hover:border-[#00E5C3]/45 font-mono-tech text-[9px] text-[#8A93A2] hover:text-[#E8ECF2] cursor-pointer">CLR</button>
+        </div>
+      </div>
+
+      <div id="console-stream" class="flex-1 overflow-y-auto p-2.5 bg-[#0A0C0F]/88 font-mono-tech text-[11.5px] leading-[1.65] space-y-1.5"></div>
+
+      <!-- Command / Reply Bar + Floating @ Mention Fuzzy Search -->
+      <div class="relative p-2 bg-[#111419]/95 border-t border-[#232730] shrink-0">
+        <!-- @ Fuzzy Autocomplete Popup (Handles 50+ mutual friends effortlessly) -->
+        <div id="mention-popup" class="hidden absolute left-2 right-2 bottom-[66px] z-30 bg-[#15181E]/96 backdrop-blur-md border border-[#232730] rounded-[7px] shadow-[0_-10px_32px_rgba(0,0,0,0.6)] overflow-hidden">
+          <div class="px-2.5 py-1 border-b border-[#232730] flex items-center justify-between font-mono-tech text-[9px] text-[#525A69]">
+            <span>选择好友 · @SEARCH</span>
+            <span>↑↓ / ENTER</span>
+          </div>
+          <div id="mention-list" class="max-h-[160px] overflow-y-auto py-1"></div>
+        </div>
+
+        <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-[6px] bg-[#0A0C0F] border border-[#232730] focus-within:border-[#00E5C3]/55 transition-colors">
+          <span class="font-mono-tech text-[11px] text-[#00E5C3] shrink-0">❯</span>
+
+          <span id="locked-pill" class="hidden items-center gap-1 px-1.5 py-0.5 rounded bg-[#00E5C3]/14 border border-[#00E5C3]/40 font-mono-tech text-[10px] text-[#00E5C3] shrink-0">
+            <span id="locked-name"></span>
+            <button onclick="unlockTarget()" class="hover:text-white cursor-pointer ml-0.5">×</button>
+          </span>
+
+          <input id="cmd-input" type="text" autocomplete="off"
+                 placeholder="输入 @搜人 · r 1 内容 · help..."
+                 class="flex-1 min-w-0 bg-transparent border-0 outline-none text-[12px] font-mono-tech text-[#E8ECF2] placeholder-[#525A69]"
+                 style="user-select: text;" />
+        </div>
+
+        <div class="flex items-center justify-between mt-1.5 px-0.5 font-mono-tech text-[9px] tracking-[0.08em] text-[#525A69]">
+          <span class="hover:text-[#00E5C3] transition-colors cursor-default">POWERED BY Z1E</span>
+          <span>@ 搜好友 · TAB 切最近 · HELP</span>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- Contact Picker Modal (Pick any scanned Douyin contact or add manually) -->
+  <div id="picker-modal" class="hidden fixed inset-0 z-40 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-[440px] bg-[#15181E] border border-[#232730] rounded-[8px] shadow-2xl overflow-hidden flex flex-col max-h-[82vh]">
+      <div class="px-4 py-3 border-b border-[#232730] flex items-center justify-between">
+        <div>
+          <div class="text-[13px] font-medium text-[#E8ECF2]">添加白名单 / 控制台常用联系人</div>
+          <div class="font-mono-tech text-[9px] text-[#8A93A2] mt-0.5">PICK CONTACTS · 可单独关闭「续火」仅作收信联系</div>
+        </div>
+        <button onclick="closeContactPicker()" class="w-6 h-6 rounded flex items-center justify-center text-[#8A93A2] hover:text-[#E8ECF2] hover:bg-[#1E232D] cursor-pointer">×</button>
+      </div>
+
+      <div class="p-3 border-b border-[#232730] space-y-2">
+        <div class="flex gap-1.5">
+          <input id="picker-manual-name" type="text" placeholder="手动输入昵称直接添加..." class="minimal-input flex-1"
+                 onkeydown="if(event.key==='Enter') addManualContact()" />
+          <button onclick="addManualContact()" class="px-3 py-1 rounded-[6px] bg-[#00E5C3]/14 border border-[#00E5C3]/45 text-[#00E5C3] text-[11.5px] cursor-pointer">添加</button>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <input id="picker-filter" type="text" placeholder="筛选已扫描联系人..." oninput="renderPickerList()" class="minimal-input flex-1 text-[11px]" />
+          <button onclick="syncContactsNow(false)" class="px-2.5 py-1.5 rounded-[6px] bg-[#0D0F12] border border-[#232730] hover:border-[#00E5C3]/45 font-mono-tech text-[10px] text-[#8A93A2] hover:text-[#00E5C3] cursor-pointer">重新扫描</button>
+        </div>
+      </div>
+
+      <div id="picker-list" class="flex-1 overflow-y-auto p-2.5 space-y-1.5 min-h-[160px]"></div>
+
+      <div class="px-3.5 py-2.5 border-t border-[#232730] flex items-center justify-between">
+        <span id="picker-count" class="font-mono-tech text-[10px] text-[#8A93A2]">0 CONTACTS</span>
+        <button onclick="closeContactPicker()" class="px-3.5 py-1 rounded-[6px] bg-[#00E5C3]/16 border border-[#00E5C3]/50 text-[#00E5C3] text-[11.5px] cursor-pointer">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Minimal Toast -->
+  <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 px-3 py-1.5 rounded-[6px] bg-[#15181E] border border-[#00E5C3]/45 shadow-[0_0_20px_rgba(0,229,195,0.16)] text-[11.5px] text-[#E8ECF2] flex items-center gap-2 opacity-0 pointer-events-none transition-all duration-200 translate-y-2">
+    <span class="w-1.5 h-1.5 rounded-full bg-[#00E5C3]"></span>
+    <span id="toast-text"></span>
+  </div>
+
+  <script>
+    const state = {
+      live: false,
+      today: '',
+      browser: 'edge',
+      dryRun: true,
+      discoveredContacts: [],
+      running: false,
+      abort: false,
+      deferred: false,
+      consoleMode: 'all',
+      lockedIdx: null,
+      latestConvIdx: 2,
+      bgMode: 'pure',
+      customBgUrl: null,
+      bgDim: 55,
+      bgBlur: 4,
+      delayMin: 1.5,
+      delayMax: 3.0,
+      mentionOpen: false,
+      mentionMatches: [],
+      mentionSel: 0,
+      startMin: 19 * 60,      // 19:00
+      endMin: 22 * 60 + 30,   // 22:30
+      ram: 14.2,
+      targetRam: 14.2,
+      ramSeries: Array(24).fill(14.2),
+      countdown: 2 * 3600 + 34 * 60 + 18,
+      entries: [],
+      conversations: [
+        { idx: 1, name: '林小满', lastMsg: '晚上打瓦吗？' },
+        { idx: 2, name: '陈泽',   lastMsg: '[视频] 离谱操作合集' }
+      ],
+      friends: [
+        { id: 1, name: '林小满', streak: 184, done: true, enabled: true },
+        { id: 2, name: '陈泽',   streak: 142, done: true, enabled: true },
+        { id: 3, name: '周周',   streak: 96,  done: false, enabled: true },
+        { id: 4, name: 'Kira',   streak: 63,  done: false, enabled: true },
+        { id: 5, name: '阿南',   streak: 211, done: true, enabled: true },
+        { id: 6, name: '苏打',   streak: 48,  done: true, enabled: true },
+      ],
+      phrases: [
+        { id: 1, text: '来续火花啦', active: true }
+      ]
+    };
+
+    // Rich incoming DM samples: text, emoji, forwarded video, sticker
+    const sampleDMs = [
+      { name: '周周',   type: 'video',   author: '@战术小课堂', title: '瓦罗兰特霓虹町单人守点点位教学', duration: '00:42' },
+      { name: 'Kira',   type: 'sticker', label: '猫猫点赞.gif' },
+      { name: '林小满', type: 'text',    text: '笑死我了 😂😂 晚上上号吗' },
+      { name: '阿南',   type: 'video',   author: '@深夜食堂',   title: '3分钟搞定超香葱油拌面', duration: '01:15' },
+      { name: '苏打',   type: 'text',    text: '来续个火 🔥' },
+    ];
+    let sampleCursor = 0;
+
+    function ripple(e, btn) {
+      const r = btn.getBoundingClientRect();
+      const s = document.createElement('span');
+      s.className = 'btn-ripple';
+      s.style.left = (e.clientX - r.left) + 'px';
+      s.style.top = (e.clientY - r.top) + 'px';
+      btn.appendChild(s);
+      setTimeout(() => s.remove(), 460);
+    }
+
+    // =========================================================
+    // RENDER MODULE: 4 BACKGROUND MODES + LIVE SPARKS CANVAS
+    // =========================================================
+    let bgSparksRaf = null;
+    function startBgSparks() {
+      const c = document.getElementById('bg-sparks-canvas');
+      const ctx = c.getContext('2d');
+      const resize = () => { c.width = window.innerWidth; c.height = window.innerHeight; };
+      resize();
+      const pts = Array.from({ length: 36 }, () => ({
+        x: Math.random() * c.width,
+        y: Math.random() * c.height,
+        vx: (Math.random() - 0.5) * 0.18,
+        vy: -0.18 - Math.random() * 0.42,
+        r: 0.8 + Math.random() * 1.4,
+        a: 0.14 + Math.random() * 0.38
+      }));
+      const draw = () => {
+        if (state.bgMode !== 'sparks') return;
+        ctx.clearRect(0, 0, c.width, c.height);
+        for (const p of pts) {
+          p.x += p.vx; p.y += p.vy;
+          if (p.y < -8) { p.y = c.height + 8; p.x = Math.random() * c.width; }
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(0,229,195,${p.a})`;
+          ctx.fill();
+        }
+        bgSparksRaf = requestAnimationFrame(draw);
+      };
+      cancelAnimationFrame(bgSparksRaf);
+      draw();
+    }
+
+    function setBgMode(mode) {
+      if (mode === 'custom' && !state.customBgUrl) {
+        document.getElementById('bg-file-input').click();
+        return;
+      }
+      state.bgMode = mode;
+      ['pure', 'sparks', 'glow', 'custom'].forEach(m => {
+        document.getElementById('bg-btn-' + m).classList.toggle('active', m === mode);
+      });
+      document.getElementById('render-mode-badge').textContent = mode.toUpperCase();
+
+      const glow = document.getElementById('bg-glow-layer');
+      const sparks = document.getElementById('bg-sparks-canvas');
+      const img = document.getElementById('bg-custom-img');
+      const dim = document.getElementById('bg-custom-dim');
+
+      glow.style.opacity = mode === 'glow' ? '1' : '0';
+      sparks.style.opacity = mode === 'sparks' ? '0.85' : '0';
+      img.style.opacity = mode === 'custom' ? '1' : '0';
+      dim.style.opacity = mode === 'custom' ? String(state.bgDim / 100) : '0';
+
+      // Slightly open up panel translucency in glow/sparks/custom modes so the backdrop breathes clearly
+      if (mode === 'glow' || mode === 'sparks') {
+        document.documentElement.style.setProperty('--panel-alpha', '0.74');
+      } else if (mode === 'pure') {
+        document.documentElement.style.setProperty('--panel-alpha', '0.94');
+      }
+
+      if (mode === 'sparks') startBgSparks();
+      else cancelAnimationFrame(bgSparksRaf);
+
+      addLog('SYS', `Render background -> ${mode.toUpperCase()}`);
+    }
+
+    function onBgFileSelected(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      state.customBgUrl = url;
+      const img = document.getElementById('bg-custom-img');
+      img.style.backgroundImage = `url("${url}")`;
+      img.style.filter = `blur(${state.bgBlur}px) scale(1.04)`;
+
+      const tile = document.getElementById('custom-tile-preview');
+      tile.style.backgroundImage = `url("${url}")`;
+      tile.textContent = '';
+
+      document.getElementById('bg-file-name').textContent = file.name;
+      setBgMode('custom');
+      toast('已应用自定义背景图');
+    }
+
+    function clearCustomBg() {
+      state.customBgUrl = null;
+      document.getElementById('bg-custom-img').style.backgroundImage = '';
+      const tile = document.getElementById('custom-tile-preview');
+      tile.style.backgroundImage = '';
+      tile.textContent = 'IMG';
+      document.getElementById('bg-file-name').textContent = '未选择图片';
+      document.getElementById('bg-file-input').value = '';
+      setBgMode('pure');
+      toast('已恢复纯黑背景');
+    }
+
+    function applyRenderSetting(kind, val) {
+      if (kind === 'dim') {
+        state.bgDim = val;
+        if (state.bgMode === 'custom') {
+          document.getElementById('bg-custom-dim').style.opacity = String(val / 100);
+        }
+      } else if (kind === 'blur') {
+        state.bgBlur = val;
+        document.getElementById('bg-custom-img').style.filter = `blur(${val}px) scale(1.04)`;
+      } else if (kind === 'alpha') {
+        document.documentElement.style.setProperty('--panel-alpha', (val / 100).toFixed(2));
+      }
+    }
+
+    // =========================================================
+    // SCHEDULE: EXACT MANUAL HH:MM INPUT + SYNCED 120FPS SLIDERS
+    // =========================================================
+    function minToHHMM(m) {
+      const clamped = ((Math.round(m) % 1440) + 1440) % 1440;
+      const hh = String(Math.floor(clamped / 60)).padStart(2, '0');
+      const mm = String(clamped % 60).padStart(2, '0');
+      return `${hh}:${mm}`;
+    }
+
+    function parseHHMM(str) {
+      const m = str.trim().match(/^(\d{1,2})[:：](\d{1,2})$/);
+      if (!m) return null;
+      const h = parseInt(m[1], 10);
+      const min = parseInt(m[2], 10);
+      if (h < 0 || h > 23 || min < 0 || min > 59) return null;
+      return h * 60 + min;
+    }
+
+    function syncScheduleUI(updateSliders = true) {
+      const s = state.startMin;
+      const e = state.endMin;
+      const sStr = minToHHMM(s);
+      const eStr = minToHHMM(e);
+
+      document.getElementById('time-start-input').value = sStr;
+      document.getElementById('time-end-input').value = eStr;
+      document.getElementById('tl-start-readout').textContent = sStr;
+      document.getElementById('tl-end-readout').textContent = eStr;
+
+      const seg1 = document.getElementById('tl-seg-1');
+      const seg2 = document.getElementById('tl-seg-2');
+      const crossTag = document.getElementById('cross-day-tag');
+
+      const sPct = (s / 1440) * 100;
+      const ePct = (e / 1440) * 100;
+
+      if (s <= e) {
+        crossTag.classList.add('hidden');
+        seg1.style.left = sPct + '%';
+        seg1.style.width = Math.max(1.2, ePct - sPct) + '%';
+        seg2.classList.add('hidden');
+      } else {
+        // Cross-midnight (e.g. 23:00 -> 02:30 or 23:00 -> 22:30)
+        crossTag.classList.remove('hidden');
+        seg1.style.left = sPct + '%';
+        seg1.style.width = (100 - sPct) + '%';
+        seg2.classList.remove('hidden');
+        seg2.style.left = '0%';
+        seg2.style.width = ePct + '%';
+      }
+
+      if (updateSliders) {
+        setTimeSliderPos('slider-time-start', s / 1439);
+        setTimeSliderPos('slider-time-end', e / 1439);
+      }
+    }
+
+    function setTimeSliderPos(id, ratio) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const r = Math.min(1, Math.max(0, ratio));
+      el.querySelector('.smooth-slider-fill').style.transform = `scaleX(${r})`;
+      el.querySelector('.smooth-slider-thumb').style.left = (r * 100) + '%';
+    }
+
+    function onTimeTextChange(role, val) {
+      const mins = parseHHMM(val);
+      if (mins === null) {
+        toast('时间格式示例：23:00');
+        syncScheduleUI(true);
+        return;
+      }
+      if (role === 'start') state.startMin = mins;
+      else state.endMin = mins;
+      syncScheduleUI(true);
+      persistConfig({ startMin: state.startMin, endMin: state.endMin });
+      addLog('SYS', `Schedule window => ${minToHHMM(state.startMin)} - ${minToHHMM(state.endMin)}`);
+    }
+
+    function initTimeSliders() {
+      ['slider-time-start', 'slider-time-end'].forEach(id => {
+        const el = document.getElementById(id);
+        const role = el.dataset.timeRole;
+        let rect = null, raf = false, cx = 0;
+
+        const apply = () => {
+          raf = false;
+          if (!rect) return;
+          const r = Math.min(1, Math.max(0, (cx - rect.left) / rect.width));
+          const mins = Math.round(r * 1439);
+          if (role === 'start') state.startMin = mins;
+          else state.endMin = mins;
+          setTimeSliderPos(id, r);
+          syncScheduleUI(false);
+        };
+
+        el.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          el.setPointerCapture(e.pointerId);
+          el.classList.add('dragging');
+          rect = el.getBoundingClientRect();
+          cx = e.clientX;
+          apply();
+        });
+        el.addEventListener('pointermove', (e) => {
+          if (!el.classList.contains('dragging')) return;
+          cx = e.clientX;
+          if (!raf) { raf = true; requestAnimationFrame(apply); }
+        });
+        const stop = (e) => {
+          if (!el.classList.contains('dragging')) return;
+          el.classList.remove('dragging');
+          if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
+          rect = null;
+          persistConfig({ startMin: state.startMin, endMin: state.endMin });
+          addLog('SYS', `Schedule window => ${minToHHMM(state.startMin)} - ${minToHHMM(state.endMin)}`);
+        };
+        el.addEventListener('pointerup', stop);
+        el.addEventListener('pointercancel', stop);
+      });
+      syncScheduleUI(true);
+    }
+
+    // =========================================================
+    // 120FPS CONTINUOUS GENERIC SLIDERS
+    // =========================================================
+    function initSmoothSliders() {
+      document.querySelectorAll('.smooth-slider[data-min]').forEach(el => {
+        const min = parseFloat(el.dataset.min);
+        const max = parseFloat(el.dataset.max);
+        let val = parseFloat(el.dataset.val);
+        const outEl = document.getElementById(el.dataset.out);
+        const prefix = el.dataset.prefix || '';
+        const unit = el.dataset.unit || '';
+        const decimals = parseInt(el.dataset.decimals || '0', 10);
+        const label = el.dataset.label || '';
+        const renderKind = el.dataset.render || null;
+        const throttleKind = el.dataset.throttle || null;
+        const isPoll = el.dataset.poll === '1';
+        const fill = el.querySelector('.smooth-slider-fill');
+        const thumb = el.querySelector('.smooth-slider-thumb');
+
+        const render = (v) => {
+          const ratio = Math.min(1, Math.max(0, (v - min) / (max - min)));
+          fill.style.transform = `scaleX(${ratio})`;
+          thumb.style.left = (ratio * 100) + '%';
+          if (outEl) outEl.textContent = `${prefix}${v.toFixed(decimals)}${unit}`;
+          if (renderKind) applyRenderSetting(renderKind, v);
+          if (throttleKind === 'min') state.delayMin = Number(v.toFixed(1));
+          if (throttleKind === 'max') state.delayMax = Number(v.toFixed(1));
+        };
+        render(val);
+
+        let rect = null, raf = false, cx = 0;
+        const apply = () => {
+          raf = false;
+          if (!rect) return;
+          const ratio = Math.min(1, Math.max(0, (cx - rect.left) / rect.width));
+          val = min + ratio * (max - min);
+          render(val);
+        };
+
+        el.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          el.setPointerCapture(e.pointerId);
+          el.classList.add('dragging');
+          rect = el.getBoundingClientRect();
+          cx = e.clientX;
+          apply();
+        });
+        el.addEventListener('pointermove', (e) => {
+          if (!el.classList.contains('dragging')) return;
+          cx = e.clientX;
+          if (!raf) { raf = true; requestAnimationFrame(apply); }
+        });
+        const stop = (e) => {
+          if (!el.classList.contains('dragging')) return;
+          el.classList.remove('dragging');
+          if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
+          rect = null;
+          if (!renderKind) addLog('SYS', `${label} => ${prefix}${val.toFixed(decimals)}${unit}`);
+          if (throttleKind) persistConfig({ delayMin: state.delayMin, delayMax: state.delayMax });
+          if (isPoll) persistConfig({ pollMin: Math.round(val) });
+        };
+        el.addEventListener('pointerup', stop);
+        el.addEventListener('pointercancel', stop);
+      });
+    }
+
+    // =========================================================
+    // BOOT LOADER (PURE ENGLISH · MANDATORY)
+    // =========================================================
+    let pRaf = null;
+    function startBootParticles() {
+      const c = document.getElementById('boot-canvas');
+      const ctx = c.getContext('2d');
+      c.width = window.innerWidth;
+      c.height = window.innerHeight;
+      const pts = Array.from({ length: 32 }, () => ({
+        x: Math.random() * c.width,
+        y: Math.random() * c.height,
+        vx: (Math.random() - 0.5) * 0.22,
+        vy: -0.22 - Math.random() * 0.5,
+        r: 0.8 + Math.random() * 1.3,
+        a: 0.14 + Math.random() * 0.4
+      }));
+      const draw = () => {
+        ctx.clearRect(0, 0, c.width, c.height);
+        for (const p of pts) {
+          p.x += p.vx; p.y += p.vy;
+          if (p.y < -8) { p.y = c.height + 8; p.x = Math.random() * c.width; }
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(0,229,195,${p.a})`;
+          ctx.fill();
+        }
+        pRaf = requestAnimationFrame(draw);
+      };
+      cancelAnimationFrame(pRaf);
+      draw();
+    }
+
+    const CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    function scramble(el, target, ms = 200) {
+      const t0 = performance.now();
+      const step = (now) => {
+        const p = Math.min(1, (now - t0) / ms);
+        const lock = Math.floor(p * target.length);
+        let s = '';
+        for (let i = 0; i < target.length; i++) {
+          s += (i < lock || target[i] === ' ') ? target[i] : CHARS[Math.floor(Math.random() * CHARS.length)];
+        }
+        el.textContent = s;
+        if (p < 1) requestAnimationFrame(step);
+        else el.textContent = target;
+      };
+      requestAnimationFrame(step);
+    }
+
+    let bRaf = null;
+    const stages = [
+      { at: 0,  st: 'LOADING CORE',    sub: 'INIT DAEMON RUNTIME' },
+      { at: 32, st: 'SYNCING SESSION', sub: 'VERIFY PROFILE COOKIE' },
+      { at: 66, st: 'GAME GUARD',      sub: 'ATTACH DXGI MONITOR' },
+      { at: 94, st: 'READY',           sub: 'LAUNCHING INTERFACE' }
+    ];
+
+    function runBoot() {
+      cancelAnimationFrame(bRaf);
+      document.getElementById('app-root').classList.remove('app-ready');
+      const ov = document.getElementById('boot-overlay');
+      const bar = document.getElementById('boot-bar');
+      const pctEl = document.getElementById('boot-pct');
+      const stEl = document.getElementById('boot-status');
+      const subEl = document.getElementById('boot-sub');
+
+      ov.classList.remove('boot-hidden');
+      bar.style.width = '0%';
+      pctEl.textContent = '00%';
+      startBootParticles();
+      scramble(document.getElementById('boot-title'), 'IGNITE', 300);
+
+      let curStage = -1;
+      const dur = 1950;
+      const start = performance.now();
+
+      const tick = (now) => {
+        const t = Math.min(1, (now - start) / dur);
+        const eased = 1 - Math.pow(1 - t, 2.2);
+        const pct = Math.min(100, eased * 100);
+        bar.style.width = pct.toFixed(1) + '%';
+        pctEl.textContent = String(Math.floor(pct)).padStart(2, '0') + '%';
+
+        for (let i = stages.length - 1; i >= 0; i--) {
+          if (pct >= stages[i].at && curStage < i) {
+            curStage = i;
+            scramble(stEl, stages[i].st, 180);
+            subEl.textContent = stages[i].sub;
+            break;
+          }
+        }
+
+        if (t < 1) {
+          bRaf = requestAnimationFrame(tick);
+        } else {
+          bar.style.width = '100%';
+          pctEl.textContent = '100%';
+          setTimeout(() => {
+            ov.classList.add('boot-hidden');
+            cancelAnimationFrame(pRaf);
+            document.getElementById('app-root').classList.add('app-ready');
+            positionTabIndicator();
+          }, 230);
+        }
+      };
+      bRaf = requestAnimationFrame(tick);
+    }
+
+    function replayBoot() {
+      addLog('SYS', 'Replaying boot sequence...');
+      runBoot();
+    }
+
+    // =========================================================
+    // HEADER WAVEFORM & LIVE COUNTDOWN
+    // =========================================================
+    function drawWave() {
+      const c = document.getElementById('hdr-wave');
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      const w = c.width, h = c.height;
+      ctx.clearRect(0, 0, w, h);
+      const maxV = Math.max(24, ...state.ramSeries) * 1.15;
+      ctx.beginPath();
+      state.ramSeries.forEach((v, i) => {
+        const x = (i / (state.ramSeries.length - 1)) * w;
+        const y = h - (v / maxV) * (h - 2) - 1;
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = '#00E5C3';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+    }
+
+    function fmtHMS(sec) {
+      const h = String(Math.floor(sec / 3600)).padStart(2, '0');
+      const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${h}:${m}:${s}`;
+    }
+
+    function startTelemetry() {
+      setInterval(() => {
+        if (state.live && state.nextTriggerMs) {
+          state.countdown = Math.max(0, Math.floor((state.nextTriggerMs - Date.now()) / 1000));
+        } else if (!state.live) {
+          state.countdown = Math.max(0, state.countdown - 1);
+        } else {
+          state.countdown = null;
+        }
+        const jit = (Math.random() - 0.5) * (state.running ? 3.5 : 0.35);
+        state.ram = Math.max(11.6, state.ram + (state.targetRam - state.ram) * 0.35 + jit);
+        state.ramSeries.push(state.ram);
+        if (state.ramSeries.length > 24) state.ramSeries.shift();
+
+        document.getElementById('hdr-ram').textContent = state.ram.toFixed(1) + 'M';
+        document.getElementById('stat-cd').textContent = state.countdown === null ? 'OFF' : fmtHMS(state.countdown);
+        drawWave();
+      }, 950);
+    }
+
+    // =========================================================
+    // TABS, ACCORDIONS & API CONFIG
+    // =========================================================
+    function positionTabIndicator() {
+      const active = document.querySelector('#top-nav .top-tab.active');
+      const ind = document.getElementById('tab-indicator');
+      if (!active || !ind) return;
+      ind.style.left = active.offsetLeft + 'px';
+      ind.style.width = active.offsetWidth + 'px';
+    }
+
+    function switchTab(id, btn) {
+      ['modules', 'targets', 'phrases', 'schedule', 'render'].forEach(t => {
+        const el = document.getElementById('tab-' + t);
+        if (t === id) {
+          el.classList.remove('hidden', 'tab-fade');
+          void el.offsetWidth;
+          el.classList.add('tab-fade');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+      document.querySelectorAll('#top-nav .top-tab').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      positionTabIndicator();
+    }
+    window.addEventListener('resize', positionTabIndicator);
+
+    function toggleAcc(bodyId, chId) {
+      const c = document.getElementById(bodyId).classList.toggle('collapsed');
+      document.getElementById(chId).style.transform = c ? 'rotate(-90deg)' : 'rotate(0deg)';
+    }
+
+    function toggleMod(el, key, name) {
+      const on = el.classList.toggle('checked');
+      el.closest('.panel-card').classList.toggle('mod-on', on);
+      const led = document.getElementById('led-' + key);
+      led.className = on
+        ? 'w-1.5 h-1.5 rounded-full bg-[#00E5C3] led-on shrink-0'
+        : 'w-1.5 h-1.5 rounded-full bg-[#3A4252] shrink-0';
+      persistConfig({ modules: { [key]: on } });
+      addLog(on ? 'OK' : 'SYS', `${name} -> ${on ? 'ON' : 'OFF'}`);
+    }
+
+    async function toggleAutoStart(el) {
+      const want = !el.classList.contains('checked');
+      if (!state.live) {
+        el.classList.toggle('checked', want);
+        return;
+      }
+      const r = await apiPost('/api/autostart', { enabled: want });
+      if (r) {
+        el.classList.toggle('checked', Boolean(r.enabled));
+        toast(r.enabled ? '已开启开机静默自启' : '已关闭开机自启');
+      }
+    }
+
+    function toggleAutoSync(el) {
+      const on = el.classList.toggle('checked');
+      persistConfig({ autoSyncBeforeBurst: on });
+      addLog('SYS', `执行前自动同步火花名单 -> ${on ? 'ON' : 'OFF'}`);
+    }
+
+    function toggleSkipToday(el) {
+      const on = el.classList.toggle('checked');
+      persistConfig({ skipChattedToday: on });
+      addLog('SYS', `跳过今日已续好友 -> ${on ? 'ON' : 'OFF'}`);
+    }
+
+    function toggleSub(el, label) {
+      const on = el.classList.toggle('checked');
+      addLog('SYS', `${label} -> ${on ? 'ON' : 'OFF'}`);
+    }
+
+    const API_PRESETS = {
+      deepseek: {
+        name: 'DeepSeek',
+        url: 'https://api.deepseek.com/v1',
+        model: 'deepseek-chat',
+        showModel: false,
+        showUrl: false,
+        keyPlaceholder: '粘贴 DeepSeek API Key (sk-...)',
+        hint: '已自动配置 DeepSeek · 只需填密钥',
+      },
+      doubao: {
+        name: '豆包 (火山方舟)',
+        url: 'https://ark.cn-beijing.volces.com/api/v3',
+        model: 'doubao-1-5-lite-32k-250115',
+        showModel: true,
+        showUrl: false,
+        keyPlaceholder: '粘贴火山方舟 API Key',
+        hint: '已自动填好豆包地址 · 填密钥和模型/接入点 ID',
+      },
+      kimi: {
+        name: 'Kimi',
+        url: 'https://api.moonshot.cn/v1',
+        model: 'moonshot-v1-8k',
+        showModel: false,
+        showUrl: false,
+        keyPlaceholder: '粘贴 Kimi API Key (sk-...)',
+        hint: '已自动配置 Kimi · 只需填密钥',
+      },
+      silicon: {
+        name: '硅基流动',
+        url: 'https://api.siliconflow.cn/v1',
+        model: 'Qwen/Qwen2.5-7B-Instruct',
+        showModel: false,
+        showUrl: false,
+        keyPlaceholder: '粘贴硅基流动 API Key (sk-...)',
+        hint: '已自动配置硅基流动 · 只需填密钥',
+      },
+      custom: {
+        name: '自定义',
+        url: '',
+        model: '',
+        showModel: true,
+        showUrl: true,
+        keyPlaceholder: '粘贴 API Key',
+        hint: '兼容所有 OpenAI 格式接口与中转站',
+      },
+    };
+
+    let currentApiProvider = 'deepseek';
+    let apiAdvExpanded = false;
+
+    function selectApiProvider(id, skipSave = false) {
+      const p = API_PRESETS[id] || API_PRESETS.deepseek;
+      currentApiProvider = id;
+      apiAdvExpanded = false;
+
+      Object.keys(API_PRESETS).forEach(k => {
+        document.getElementById('prov-' + k)?.classList.toggle('active', k === id);
+      });
+
+      const urlEl = document.getElementById('api-url');
+      const modelEl = document.getElementById('api-model');
+      const keyEl = document.getElementById('api-key');
+
+      if (id !== 'custom') {
+        urlEl.value = p.url;
+        if (!skipSave || !modelEl.value) modelEl.value = p.model;
+      }
+      keyEl.placeholder = p.keyPlaceholder;
+      document.getElementById('api-preset-hint').textContent = p.hint;
+      document.getElementById('api-model-row').classList.toggle('hidden', !p.showModel);
+      document.getElementById('api-url-row').classList.toggle('hidden', !p.showUrl);
+      document.getElementById('api-adv-btn').textContent = '高级选项';
+
+      if (!skipSave) saveApiInputs();
+    }
+
+    function toggleApiAdvanced() {
+      apiAdvExpanded = !apiAdvExpanded;
+      const p = API_PRESETS[currentApiProvider] || API_PRESETS.deepseek;
+      document.getElementById('api-model-row').classList.toggle('hidden', !(apiAdvExpanded || p.showModel));
+      document.getElementById('api-url-row').classList.toggle('hidden', !(apiAdvExpanded || p.showUrl));
+      document.getElementById('api-adv-btn').textContent = apiAdvExpanded ? '收起高级' : '高级选项';
+    }
+
+    let apiSaveTimer = null;
+    function saveApiInputs() {
+      clearTimeout(apiSaveTimer);
+      apiSaveTimer = setTimeout(() => {
+        persistConfig({
+          api: {
+            provider: currentApiProvider,
+            url: document.getElementById('api-url').value.trim(),
+            key: document.getElementById('api-key').value.trim(),
+            model: document.getElementById('api-model').value.trim(),
+          }
+        });
+      }, 300);
+    }
+
+    function setReplyMode(m) {
+      ['manual', 'pool', 'api'].forEach(x => {
+        document.getElementById('mode-' + x).classList.toggle('active', x === m);
+      });
+      document.getElementById('api-config-box').classList.toggle('collapsed', m !== 'api');
+      persistConfig({ replyMode: m });
+      const map = { manual: '手动', pool: '语料', api: 'AI 接话' };
+      addLog('SYS', `回复模式 -> ${map[m]}`);
+    }
+
+    function toggleApiKeyVis() {
+      const inp = document.getElementById('api-key');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+
+    async function testApiConn() {
+      const url = document.getElementById('api-url').value.trim();
+      const key = document.getElementById('api-key').value.trim();
+      const model = document.getElementById('api-model').value.trim();
+      if (!key) {
+        toast('请先粘贴 API Key');
+        return;
+      }
+      if (!state.live) {
+        addLog('SYS', `Probing ${model || 'AI'}...`);
+        await sleep(350);
+        addLog('OK', `预览模式测试通过 (${model})`);
+        toast('连接测试成功');
+        return;
+      }
+      toast('正在测试 AI 接口连通性...');
+      const r = await apiPost('/api/test-api', { url, key, model });
+      if (r && r.ok) toast(`连接成功 (${r.ms}ms)`);
+      else toast('连接失败: ' + (r?.error || '请检查密钥或网络'));
+    }
+
+    // =========================================================
+    // UNIFIED CONSOLE (TEXT / EMOJI / FORWARDED VIDEO / STICKER)
+    // =========================================================
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+    function nowT() { return new Date().toTimeString().slice(0, 8); }
+
+    function addLog(lvl, text) {
+      const entry = { kind: 'sys', time: nowT(), lvl, text };
+      state.entries.push(entry);
+      if (state.entries.length > 200) state.entries.shift();
+      if (state.consoleMode === 'all') appendEntryDOM(entry);
+    }
+
+    function addIncomingRichDM(dm) {
+      const summary = dm.type === 'video' ? `[视频] ${dm.title}`
+                    : dm.type === 'sticker' ? `[表情包] ${dm.label}`
+                    : dm.text;
+
+      let conv = state.conversations.find(c => c.name === dm.name);
+      if (!conv) {
+        conv = { idx: state.conversations.length + 1, name: dm.name, lastMsg: summary };
+        state.conversations.push(conv);
+      } else {
+        conv.lastMsg = summary;
+      }
+      state.latestConvIdx = conv.idx;
+
+      const entry = { kind: 'in', time: nowT(), idx: conv.idx, ...dm };
+      state.entries.push(entry);
+      if (state.entries.length > 200) state.entries.shift();
+      appendEntryDOM(entry);
+    }
+
+    function addOutgoingDM(conv, text, fromServer = false) {
+      const entry = { kind: 'out', time: nowT(), idx: conv.idx, name: conv.name, text };
+      state.entries.push(entry);
+      if (state.entries.length > 200) state.entries.shift();
+      appendEntryDOM(entry);
+
+      if (state.live && !fromServer) {
+        apiPost('/api/reply', { to: conv.name, message: text }).then(r => {
+          if (r && !r.ok && r.error) toast(r.error);
+        });
+        return;
+      }
+
+      const f = state.friends.find(x => x.name === conv.name);
+      if (f && !f.done) {
+        f.done = true;
+        f.streak = (f.streak || 0) + 1;
+        updateStats();
+        renderTargets();
+      }
+    }
+
+    function addHelpOutput(lines) {
+      const entry = { kind: 'help', time: nowT(), lines };
+      state.entries.push(entry);
+      appendEntryDOM(entry);
+    }
+
+    function lvlColor(l) {
+      if (l === 'OK') return 'text-[#00E5C3]';
+      if (l === 'GUARD') return 'text-[#38BDF8]';
+      if (l === 'WARN') return 'text-[#F59E0B]';
+      if (l === 'RUN') return 'text-[#A78BFA]';
+      return 'text-[#8A93A2]';
+    }
+
+    function buildEntryNode(e) {
+      const div = document.createElement('div');
+      div.className = 'log-row';
+
+      if (e.kind === 'in') {
+        let bodyHtml = '';
+        if (e.type === 'video') {
+          bodyHtml = `
+            <div class="mt-1 p-2 rounded-[5px] bg-[#15181E] border border-[#232730] hover:border-[#00E5C3]/40 transition-colors flex items-center gap-2.5 cursor-pointer"
+                 onclick="toast('演示模式：实际运行时点击可打开该抖音视频')">
+              <div class="w-8 h-8 rounded-[4px] bg-[#0D0F12] border border-[#232730] flex items-center justify-center shrink-0 text-[#00E5C3]">
+                <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="currentColor"><polygon points="7 4 20 12 7 20 7 4"/></svg>
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="text-[11px] text-[#E8ECF2] truncate">${esc(e.title)}</div>
+                <div class="text-[9.5px] text-[#8A93A2] flex items-center gap-2 mt-0.5">
+                  <span>${esc(e.author)}</span>
+                  <span class="text-[#525A69]">${esc(e.duration)}</span>
+                </div>
+              </div>
+              <span class="text-[9px] text-[#00E5C3] shrink-0">视频 ↗</span>
+            </div>`;
+        } else if (e.type === 'sticker') {
+          const sid = 'stk-' + Math.random().toString(36).slice(2, 8);
+          bodyHtml = `
+            <span class="inline-flex items-center gap-1.5">
+              <button onclick="document.getElementById('${sid}').classList.toggle('hidden')"
+                      class="px-1.5 py-0.5 rounded bg-[#15181E] border border-[#232730] hover:border-[#00E5C3]/45 text-[10.5px] text-[#8A93A2] hover:text-[#E8ECF2] cursor-pointer">
+                [表情包 · ${esc(e.label)}] 点击预览
+              </button>
+            </span>
+            <div id="${sid}" class="hidden mt-1.5 w-20 h-20 rounded-[6px] bg-[#15181E] border border-[#232730] flex flex-col items-center justify-center text-center p-1">
+              <span class="text-2xl leading-none">🐱👍</span>
+              <span class="text-[9px] text-[#525A69] mt-1">STICKER</span>
+            </div>`;
+        } else {
+          bodyHtml = `<span class="text-[#E8ECF2] break-all">${esc(e.text)}</span>`;
+        }
+
+        div.innerHTML = `
+          <div class="py-0.5">
+            <div class="flex items-start gap-1.5">
+              <span class="text-[#454D5C] shrink-0 text-[10px] mt-[2px]">${e.time}</span>
+              <button onclick="lockTarget(${e.idx})" class="sender-chip shrink-0 text-[10.5px]" title="点击锁定回复对象">
+                <span class="opacity-70">#${e.idx}</span>
+                <span class="font-medium">${esc(e.name)}</span>
+              </button>
+              <div class="min-w-0 flex-1">${e.type === 'video' ? `<span class="text-[#8A93A2] text-[10.5px]">转发了一个视频</span>${bodyHtml}` : bodyHtml}</div>
+            </div>
+          </div>`;
+      } else if (e.kind === 'out') {
+        div.innerHTML = `
+          <div class="flex items-start gap-1.5 py-0.5">
+            <span class="text-[#454D5C] shrink-0 text-[10px] mt-[2px]">${e.time}</span>
+            <span class="text-[#00E5C3] shrink-0">→</span>
+            <button onclick="lockTarget(${e.idx})" class="text-[#8A93A2] hover:text-[#00E5C3] shrink-0 cursor-pointer transition-colors">${esc(e.name)}:</button>
+            <span class="text-[#C2CBD8] break-all">${esc(e.text)}</span>
+          </div>`;
+      } else if (e.kind === 'help') {
+        div.innerHTML = `
+          <div class="my-1 p-2 rounded-[5px] bg-[#15181E] border border-[#232730] space-y-1 text-[11px]">
+            ${e.lines.map(([cmd, desc]) => `
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[#00E5C3] font-semibold">${esc(cmd)}</span>
+                <span class="text-[#8A93A2]">${esc(desc)}</span>
+              </div>
+            `).join('')}
+          </div>`;
+      } else {
+        div.innerHTML = `
+          <div class="flex items-start gap-1.5">
+            <span class="text-[#454D5C] shrink-0 text-[10px] mt-[2px]">${e.time}</span>
+            <span class="${lvlColor(e.lvl)} font-semibold shrink-0 text-[10px] mt-[2px]">[${e.lvl.padEnd(5, ' ')}]</span>
+            <span class="text-[#9AA3B2] break-all">${esc(e.text)}</span>
+          </div>`;
+      }
+      return div;
+    }
+
+    function appendEntryDOM(e) {
+      const box = document.getElementById('console-stream');
+      if (state.consoleMode === 'chat' && e.kind === 'sys') return;
+      box.appendChild(buildEntryNode(e));
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function rebuildConsoleDOM() {
+      const box = document.getElementById('console-stream');
+      box.innerHTML = '';
+      const frag = document.createDocumentFragment();
+      for (const e of state.entries) {
+        if (state.consoleMode === 'chat' && e.kind === 'sys') continue;
+        frag.appendChild(buildEntryNode(e));
+      }
+      box.appendChild(frag);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function setConsoleMode(mode) {
+      state.consoleMode = mode;
+      const bAll = document.getElementById('cmode-all');
+      const bChat = document.getElementById('cmode-chat');
+      const inp = document.getElementById('cmd-input');
+
+      if (mode === 'chat') {
+        bChat.className = 'px-2 py-0.5 rounded-[4px] font-mono-tech text-[9.5px] bg-[#00E5C3]/16 text-[#00E5C3] cursor-pointer transition-all';
+        bAll.className  = 'px-2 py-0.5 rounded-[4px] font-mono-tech text-[9.5px] text-[#8A93A2] hover:text-[#E8ECF2] cursor-pointer transition-all';
+        inp.placeholder = '输入 @搜好友，或 r 1 内容 / r 内容...';
+      } else {
+        bAll.className  = 'px-2 py-0.5 rounded-[4px] font-mono-tech text-[9.5px] bg-[#00E5C3]/16 text-[#00E5C3] cursor-pointer transition-all';
+        bChat.className = 'px-2 py-0.5 rounded-[4px] font-mono-tech text-[9.5px] text-[#8A93A2] hover:text-[#E8ECF2] cursor-pointer transition-all';
+        inp.placeholder = '输入 @搜人 · r 1 内容 · help...';
+      }
+      rebuildConsoleDOM();
+    }
+
+    function lockTarget(idx) {
+      const conv = state.conversations.find(c => c.idx === idx);
+      if (!conv) return;
+      state.lockedIdx = idx;
+      const pill = document.getElementById('locked-pill');
+      document.getElementById('locked-name').textContent = `#${conv.idx} ${conv.name}`;
+      pill.classList.remove('hidden');
+      pill.classList.add('inline-flex');
+      const inp = document.getElementById('cmd-input');
+      inp.placeholder = `直接回复 ${conv.name}... (ESC 取消)`;
+      inp.focus();
+    }
+
+    function unlockTarget() {
+      state.lockedIdx = null;
+      const pill = document.getElementById('locked-pill');
+      pill.classList.add('hidden');
+      pill.classList.remove('inline-flex');
+      setConsoleMode(state.consoleMode);
+    }
+
+    function clearLogs() {
+      // Preserve all private DM chat history ('in' and 'out'); only clear system/help logs
+      state.entries = state.entries.filter(e => e.kind === 'in' || e.kind === 'out');
+      rebuildConsoleDOM();
+      if (state.consoleMode === 'all') addLog('SYS', 'Cleared system logs (chat history preserved).');
+      else toast('纯消息模式下不会删除聊天记录');
+    }
+
+    function getOrCreateConv(name) {
+      let conv = state.conversations.find(c => c.name === name);
+      if (!conv) {
+        conv = { idx: state.conversations.length + 1, name, lastMsg: '' };
+        state.conversations.push(conv);
+      }
+      return conv;
+    }
+
+    function lockTargetByName(name) {
+      const conv = getOrCreateConv(name);
+      lockTarget(conv.idx);
+    }
+
+    function closeMentionPopup() {
+      state.mentionOpen = false;
+      document.getElementById('mention-popup').classList.add('hidden');
+    }
+
+    function updateMentionPopup(val) {
+      // Trigger when typing @keyword at start (no spaces yet) and not already locked
+      if (state.lockedIdx !== null) { closeMentionPopup(); return; }
+      const m = val.match(/^@([^\s]*)$/);
+      if (!m) { closeMentionPopup(); return; }
+
+      const q = m[1].toLowerCase();
+      // Merge conversations + all whitelist friends (scales cleanly to 50+ mutuals)
+      const seen = new Set();
+      const allTargets = [];
+      state.conversations.forEach(c => {
+        seen.add(c.name);
+        allTargets.push({ name: c.name, idx: c.idx, recent: true });
+      });
+      state.friends.forEach(f => {
+        if (!seen.has(f.name)) {
+          seen.add(f.name);
+          allTargets.push({ name: f.name, idx: null, recent: false });
+        }
+      });
+
+      const matches = allTargets.filter(t => !q || t.name.toLowerCase().includes(q) || (t.idx && String(t.idx) === q));
+      if (!matches.length) { closeMentionPopup(); return; }
+
+      state.mentionMatches = matches.slice(0, 8);
+      state.mentionSel = Math.min(state.mentionSel, state.mentionMatches.length - 1);
+      state.mentionOpen = true;
+      renderMentionPopup();
+    }
+
+    function renderMentionPopup() {
+      const pop = document.getElementById('mention-popup');
+      const list = document.getElementById('mention-list');
+      pop.classList.remove('hidden');
+      list.innerHTML = state.mentionMatches.map((m, i) => `
+        <button onmousedown="event.preventDefault(); pickMention(${i})"
+                class="w-full px-2.5 py-1.5 flex items-center justify-between text-left text-[11.5px] cursor-pointer transition-colors ${i === state.mentionSel ? 'bg-[#00E5C3]/14 text-[#00E5C3]' : 'text-[#E8ECF2] hover:bg-[#1C2029]'}">
+          <span class="flex items-center gap-2">
+            <span class="font-mono-tech text-[10px] ${m.idx ? 'text-[#00E5C3]' : 'text-[#525A69]'}">${m.idx ? '#' + m.idx : '@@'}</span>
+            <span>${esc(m.name)}</span>
+          </span>
+          <span class="font-mono-tech text-[9px] text-[#525A69]">${m.recent ? 'RECENT' : 'FRIEND'}</span>
+        </button>
+      `).join('');
+    }
+
+    function pickMention(i) {
+      const m = state.mentionMatches[i];
+      if (!m) return;
+      document.getElementById('cmd-input').value = '';
+      closeMentionPopup();
+      lockTargetByName(m.name);
+    }
+
+    function handleConsoleInput(raw) {
+      const text = raw.trim();
+      if (!text) return;
+      const lower = text.toLowerCase();
+
+      if (lower === 'help' || lower === '/help') {
+        addHelpOutput([
+          ['@关键词',         '模糊搜全部好友 (50+人秒选)'],
+          ['r <序号> <内容>', '按编号回复 (如: r 4 hello)'],
+          ['<序号> <内容>',   '简写回复 (如: 4 hello)'],
+          ['r <内容>',        '秒回最新一条来信'],
+          ['点击 [#1 昵称]',  '锁定好友后直接打字回复'],
+          ['Tab 键',          '循环切换最近来信好友'],
+          ['list / mode',     '会话列表 / 切换纯消息模式'],
+          ['burst / clear',   '立即补火 / 清空系统日志 (保留私信)'],
+        ]);
+        return;
+      }
+
+      if (lower === 'clear' || lower === 'cls') { clearLogs(); return; }
+      if (lower === 'mode') { setConsoleMode(state.consoleMode === 'all' ? 'chat' : 'all'); return; }
+      if (lower === 'burst') { toggleBurst(); return; }
+      if (lower === 'list') {
+        addHelpOutput(state.conversations.map(c => [`#${c.idx} ${c.name}`, c.lastMsg || '-']));
+        return;
+      }
+
+      // 1) Locked target pill -> send directly
+      if (state.lockedIdx !== null) {
+        const conv = state.conversations.find(c => c.idx === state.lockedIdx);
+        if (conv) { addOutgoingDM(conv, text); return; }
+      }
+
+      // 2) Inline @name message (e.g. "@陈泽 马上来" or "@ki 上号")
+      const mAt = text.match(/^@([^\s]+)\s+(.+)$/);
+      if (mAt) {
+        const q = mAt[1].toLowerCase();
+        const msg = mAt[2];
+        const foundConv = state.conversations.find(c => c.name.toLowerCase().includes(q));
+        const foundFriend = state.friends.find(f => f.name.toLowerCase().includes(q));
+        const targetName = foundConv ? foundConv.name : (foundFriend ? foundFriend.name : null);
+        if (targetName) {
+          addOutgoingDM(getOrCreateConv(targetName), msg);
+        } else {
+          addLog('WARN', `未找到匹配 "@${mAt[1]}" 的好友`);
+        }
+        return;
+      }
+
+      // 3) Explicit "r <num> <msg>" or "/r #4 hello" (MUST check BEFORE generic "r <msg>"!)
+      const mRNum = text.match(/^\/?r\s+#?(\d+)\s+(.+)$/i);
+      if (mRNum) {
+        const idx = parseInt(mRNum[1], 10);
+        const conv = state.conversations.find(c => c.idx === idx);
+        if (conv) addOutgoingDM(conv, mRNum[2]);
+        else addLog('WARN', `未找到编号 #${idx}，输入 list 查看当前编号`);
+        return;
+      }
+
+      // 4) Direct "<num> <msg>" or "#4 hello"
+      const mNum = text.match(/^#?(\d+)\s+(.+)$/);
+      if (mNum) {
+        const idx = parseInt(mNum[1], 10);
+        const conv = state.conversations.find(c => c.idx === idx);
+        if (conv) addOutgoingDM(conv, mNum[2]);
+        else addLog('WARN', `未找到编号 #${idx}，输入 list 查看当前编号`);
+        return;
+      }
+
+      // 5) Quick reply latest: "r <msg>"
+      const mLatest = text.match(/^\/?r\s+(.+)$/i);
+      if (mLatest) {
+        const conv = state.conversations.find(c => c.idx === state.latestConvIdx) || state.conversations[state.conversations.length - 1];
+        if (conv) addOutgoingDM(conv, mLatest[1]);
+        else addLog('WARN', '暂无最近会话');
+        return;
+      }
+
+      if (state.consoleMode === 'chat' && state.conversations.length) {
+        const conv = state.conversations.find(c => c.idx === state.latestConvIdx) || state.conversations[state.conversations.length - 1];
+        addOutgoingDM(conv, text);
+      } else {
+        addLog('WARN', `未知指令 "${text}"，输入 help 查看帮助`);
+      }
+    }
+
+    function initConsoleInput() {
+      const inp = document.getElementById('cmd-input');
+      inp.addEventListener('input', () => updateMentionPopup(inp.value));
+      inp.addEventListener('blur', () => setTimeout(closeMentionPopup, 120));
+
+      inp.addEventListener('keydown', (e) => {
+        if (state.mentionOpen) {
+          if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            state.mentionSel = (state.mentionSel + 1) % state.mentionMatches.length;
+            renderMentionPopup();
+            return;
+          } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            state.mentionSel = (state.mentionSel - 1 + state.mentionMatches.length) % state.mentionMatches.length;
+            renderMentionPopup();
+            return;
+          } else if (e.key === 'Enter' || e.key === 'Tab') {
+            e.preventDefault();
+            pickMention(state.mentionSel);
+            return;
+          } else if (e.key === 'Escape') {
+            e.preventDefault();
+            closeMentionPopup();
+            return;
+          }
+        }
+
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          const val = inp.value;
+          inp.value = '';
+          closeMentionPopup();
+          handleConsoleInput(val);
+        } else if (e.key === 'Escape' && state.lockedIdx !== null) {
+          e.preventDefault();
+          unlockTarget();
+        } else if (e.key === 'Backspace' && inp.value === '' && state.lockedIdx !== null) {
+          unlockTarget();
+        } else if (e.key === 'Tab') {
+          e.preventDefault();
+          if (!state.conversations.length) return;
+          if (state.lockedIdx === null) {
+            lockTarget(state.conversations[0].idx);
+          } else {
+            const cur = state.conversations.findIndex(c => c.idx === state.lockedIdx);
+            lockTarget(state.conversations[(cur + 1) % state.conversations.length].idx);
+          }
+        }
+      });
+    }
+
+    // =========================================================
+    // LIVE DAEMON BRIDGE (AUTO-DETECTS LOCAL NODE SERVER)
+    // =========================================================
+    async function apiPost(url, body = {}) {
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        return await res.json();
+      } catch (err) {
+        addLog('WARN', '无法连接本地守护服务: ' + err.message);
+        return null;
+      }
+    }
+
+    function persistConfig(patch) {
+      if (!state.live) return;
+      apiPost('/api/config', patch);
+    }
+
+    function applyServerConfig(payload) {
+      const cfg = payload.config || {};
+      state.today = payload.today || '';
+      state.browser = cfg.browser || 'edge';
+      state.delayMin = cfg.delayMin ?? 1.5;
+      state.delayMax = cfg.delayMax ?? 3.0;
+      state.discoveredContacts = cfg.discoveredContacts || [];
+
+      document.getElementById('br-edge')?.classList.toggle('active', state.browser === 'edge');
+      document.getElementById('br-chrome')?.classList.toggle('active', state.browser === 'chrome');
+      document.getElementById('sw-autostart')?.classList.toggle('checked', Boolean(payload.autoStart));
+      document.getElementById('sw-autosync')?.classList.toggle('checked', cfg.autoSyncBeforeBurst !== false);
+      document.getElementById('sw-skip-today')?.classList.toggle('checked', cfg.skipChattedToday !== false);
+
+      // Sync real scheduler state & live countdown
+      const schedOn = cfg.modules?.scheduler !== false;
+      document.getElementById('sw-scheduler')?.classList.toggle('checked', schedOn);
+      document.getElementById('card-scheduler')?.classList.toggle('mod-on', schedOn);
+      const schedLed = document.getElementById('led-scheduler');
+      if (schedLed) schedLed.className = schedOn ? 'w-1.5 h-1.5 rounded-full bg-[#00E5C3] led-on shrink-0' : 'w-1.5 h-1.5 rounded-full bg-[#3A4252] shrink-0';
+
+      if (payload.scheduler) {
+        state.nextTriggerMs = payload.scheduler.nextTriggerMs || null;
+        const planEl = document.getElementById('sched-next-plan');
+        if (planEl) planEl.textContent = payload.scheduler.nextPlanText || '已关闭';
+      }
+
+      if (typeof cfg.startMin === 'number' && typeof cfg.endMin === 'number') {
+        state.startMin = cfg.startMin;
+        state.endMin = cfg.endMin;
+        syncScheduleUI(true);
+      }
+
+      if (cfg.api) {
+        const prov = cfg.api.provider || 'deepseek';
+        if (cfg.api.url) document.getElementById('api-url').value = cfg.api.url;
+        if (cfg.api.key) document.getElementById('api-key').value = cfg.api.key;
+        if (cfg.api.model) document.getElementById('api-model').value = cfg.api.model;
+        selectApiProvider(prov, true);
+      }
+
+      if (Array.isArray(cfg.phrases) && cfg.phrases.length) {
+        state.phrases = cfg.phrases;
+        renderPhrases();
+      }
+
+      if (Array.isArray(cfg.whitelist)) {
+        state.friends = cfg.whitelist.map((w, idx) => ({
+          id: idx + 1,
+          name: w.name,
+          streak: w.streak || 0,
+          sparkStatus: w.sparkStatus || null,
+          hasSpark: Boolean(w.hasSpark),
+          done: Boolean(w.doneDate && w.doneDate === state.today),
+          enabled: w.sparkEnabled !== false,
+          preview: w.preview || '',
+        }));
+        updateStats();
+        renderTargets();
+      }
+
+      if (typeof payload.rssMb === 'number') {
+        state.targetRam = payload.rssMb;
+      }
+
+      const isBusy = Boolean(payload.busy);
+      state.running = isBusy;
+      const btn = document.getElementById('btn-burst');
+      const cn = document.getElementById('btn-burst-cn');
+      const en = document.getElementById('btn-burst-en');
+      if (isBusy) {
+        setHdrState('RUNNING', true, payload.rssMb || 95);
+        btn.classList.remove('btn-bi-primary');
+        btn.classList.add('btn-bi-running');
+        cn.textContent = '停止运行';
+        en.textContent = 'STOP';
+      } else {
+        setHdrState('STANDBY', false, payload.rssMb || 24);
+        btn.classList.add('btn-bi-primary');
+        btn.classList.remove('btn-bi-running');
+        cn.textContent = '补火';
+        en.textContent = 'RUN BURST';
+      }
+
+      if (!document.getElementById('picker-modal').classList.contains('hidden')) {
+        renderPickerList();
+      }
+    }
+
+    function syncWhitelistToServer() {
+      if (!state.live) return;
+      const whitelist = state.friends.map(f => ({
+        name: f.name,
+        streak: f.streak || 0,
+        sparkStatus: f.sparkStatus || null,
+        hasSpark: Boolean(f.hasSpark),
+        sparkEnabled: Boolean(f.enabled),
+        doneDate: f.done ? state.today : null,
+        preview: f.preview || '',
+      }));
+      persistConfig({ whitelist });
+    }
+
+    async function connectLiveBackend() {
+      if (location.protocol === 'file:') return false;
+      try {
+        const res = await fetch('/api/state', { cache: 'no-store' });
+        if (!res.ok) return false;
+        const data = await res.json();
+        if (!data || !data.ok) return false;
+
+        state.live = true;
+        document.getElementById('live-badge')?.classList.remove('hidden');
+        document.getElementById('btn-login')?.classList.remove('hidden');
+        document.getElementById('btn-sync-cn').textContent = '同步私信';
+        document.getElementById('btn-sync-en').textContent = 'SYNC INBOX';
+
+        // Clear mock conversations in Live Mode
+        state.conversations = [];
+        applyServerConfig(data);
+
+        const es = new EventSource('/api/events');
+        es.addEventListener('log', (e) => {
+          const d = JSON.parse(e.data);
+          addLog(d.level || 'SYS', d.message || '');
+        });
+        es.addEventListener('state', (e) => {
+          applyServerConfig(JSON.parse(e.data));
+        });
+        es.addEventListener('telemetry', (e) => {
+          const d = JSON.parse(e.data);
+          if (typeof d.rssMb === 'number') state.targetRam = d.rssMb;
+        });
+        es.addEventListener('dm', (e) => {
+          const d = JSON.parse(e.data);
+          addIncomingRichDM({ name: d.name, type: 'text', text: d.text });
+        });
+        es.addEventListener('progress', (e) => {
+          const p = JSON.parse(e.data);
+          const wrap = document.getElementById('burst-bar-wrap');
+          const bar = document.getElementById('burst-bar');
+          const pct = document.getElementById('burst-pct');
+          const lbl = document.getElementById('burst-label');
+          if (p.done) {
+            setTimeout(() => wrap.classList.add('hidden'), 1100);
+          } else {
+            wrap.classList.remove('hidden');
+            bar.style.width = (p.pct || 0) + '%';
+            pct.textContent = (p.pct || 0) + '%';
+            lbl.textContent = p.label || '';
+          }
+        });
+
+        addLog('OK', `IGNITE 已就绪 (${state.browser.toUpperCase()})`);
+        if (!data.hasProfile) {
+          addLog('WARN', '尚未保存抖音登录态，请先点击「扫码登录」');
+        } else if (!state.friends.length) {
+          addLog('SYS', '点击「同步私信」或前往白名单点击「同步火花 / 挑选联系人」即可拉取真实好友。');
+        }
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function toggleDryRun(el) {
+      state.dryRun = el.classList.toggle('checked');
+      persistConfig({ dryRun: state.dryRun });
+      addLog(state.dryRun ? 'SYS' : 'WARN', state.dryRun ? '演练模式 ON (只定位不真发)' : '演练模式 OFF (将真实发送消息！)');
+      toast(state.dryRun ? '已开启演练模式（安全不真发）' : '已切换为真实发送模式');
+    }
+
+    function setBrowser(br) {
+      state.browser = br;
+      document.getElementById('br-edge').classList.toggle('active', br === 'edge');
+      document.getElementById('br-chrome').classList.toggle('active', br === 'chrome');
+      persistConfig({ browser: br });
+      addLog('SYS', `浏览器引擎 -> ${br === 'edge' ? 'Microsoft Edge' : 'Google Chrome'}`);
+    }
+
+    function onSyncOrSimInbox() {
+      if (state.live) syncContactsNow(true);
+      else simulateIncomingDM();
+    }
+
+    async function onLoginAction() {
+      if (!state.live) { toast('仅本地服务模式下支持扫码登录'); return; }
+      const r = await apiPost('/api/login');
+      if (r && !r.ok && r.error) toast(r.error);
+      else toast('已拉起浏览器，请扫码登录抖音');
+    }
+
+    async function syncContactsNow(pushInbox = false) {
+      if (!state.live) {
+        toast('演示模式：连接本地服务后可读取真实抖音联系人');
+        return;
+      }
+      const r = await apiPost('/api/sync', { pages: 4, pushInbox });
+      if (r && !r.ok && r.error) toast(r.error);
+      else toast('正在扫描抖音私信与火花联系人...');
+    }
+
+    // =========================================================
+    // CONTACT PICKER MODAL (MANUAL ADD + CHECKBOX PICK)
+    // =========================================================
+    function openContactPicker() {
+      document.getElementById('picker-modal').classList.remove('hidden');
+      renderPickerList();
+      if (state.live && !state.discoveredContacts.length) {
+        syncContactsNow(false);
+      }
+    }
+
+    function closeContactPicker() {
+      document.getElementById('picker-modal').classList.add('hidden');
+    }
+
+    function renderPickerList() {
+      const q = (document.getElementById('picker-filter')?.value || '').trim().toLowerCase();
+      const box = document.getElementById('picker-list');
+      const pool = state.live
+        ? state.discoveredContacts
+        : [
+            { name: '林小满', sparkDays: 184, hasSpark: true, preview: '晚上打瓦吗？' },
+            { name: '陈泽', sparkDays: 142, hasSpark: true, preview: '分享[视频]' },
+            { name: '周周', sparkDays: 96, hasSpark: true, preview: '今天续火了吗' },
+            { name: '陆小果', sparkDays: null, hasSpark: false, preview: '4小时内在线' },
+            { name: 'RikkaTwT', sparkDays: null, hasSpark: false, preview: '[表情]' },
+          ];
+
+      const filtered = pool.filter(c => !q || c.name.toLowerCase().includes(q));
+      document.getElementById('picker-count').textContent = `${filtered.length} CONTACTS`;
+
+      if (!filtered.length) {
+        box.innerHTML = `<div class="py-8 text-center text-[11.5px] text-[#525A69]">暂无已扫描联系人，点击右上角「重新扫描」或上方手动输入昵称添加</div>`;
+        return;
+      }
+
+      box.innerHTML = filtered.map(c => {
+        const added = state.friends.some(f => f.name === c.name);
+        const badge = c.sparkDays ? `<span class="font-mono-tech text-[9.5px] text-[#00E5C3]">火花 ${c.sparkDays}d</span>`
+                    : c.sparkStatus ? `<span class="font-mono-tech text-[9.5px] text-[#F59E0B]">${esc(c.sparkStatus)}</span>`
+                    : `<span class="font-mono-tech text-[9.5px] text-[#525A69]">私信联系人</span>`;
+        return `
+          <div onclick="togglePickContact('${esc(c.name).replace(/'/g, "\\'")}')"
+               class="px-3 py-2 rounded-[6px] bg-[#0D0F12] border ${added ? 'border-[#00E5C3]/50 bg-[#00E5C3]/08' : 'border-[#232730] hover:border-[#343D4F]'} flex items-center justify-between gap-2 cursor-pointer transition-colors">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-[12px] text-[#E8ECF2] truncate">${esc(c.name)}</span>
+                ${badge}
+              </div>
+              <div class="text-[10px] text-[#525A69] truncate mt-0.5">${esc(c.preview || '')}</div>
+            </div>
+            <span class="px-2 py-0.5 rounded font-mono-tech text-[9.5px] shrink-0 ${added ? 'bg-[#00E5C3]/18 text-[#00E5C3]' : 'bg-[#15181E] text-[#8A93A2] border border-[#232730]'}">
+              ${added ? '已加入 ✓' : '+ 加入'}
+            </span>
+          </div>`;
+      }).join('');
+    }
+
+    function togglePickContact(name) {
+      const idx = state.friends.findIndex(f => f.name === name);
+      if (idx >= 0) {
+        state.friends.splice(idx, 1);
+        addLog('SYS', `已移出名单: ${name}`);
+      } else {
+        const src = state.discoveredContacts.find(c => c.name === name);
+        state.friends.push({
+          id: Date.now() + Math.random(),
+          name,
+          streak: src?.sparkDays || 0,
+          sparkStatus: src?.sparkStatus || null,
+          hasSpark: Boolean(src?.hasSpark),
+          done: false,
+          // Spark friends default sparkEnabled=true; regular contacts default false (for console/inbox use)
+          enabled: Boolean(src?.hasSpark),
+          preview: src?.preview || '',
+        });
+        addLog('OK', `已加入名单: ${name} (${src?.hasSpark ? '自动开启续火' : '仅作控制台联系人，可手动开续火'})`);
+      }
+      updateStats();
+      renderTargets();
+      renderPickerList();
+      syncWhitelistToServer();
+    }
+
+    function addManualContact() {
+      const inp = document.getElementById('picker-manual-name');
+      const name = inp.value.trim();
+      if (!name) return;
+      if (state.friends.some(f => f.name === name)) {
+        toast(`${name} 已在名单中`);
+        return;
+      }
+      state.friends.push({
+        id: Date.now(),
+        name,
+        streak: 0,
+        sparkStatus: null,
+        hasSpark: false,
+        done: false,
+        enabled: true,
+        preview: '手动添加',
+      });
+      inp.value = '';
+      updateStats();
+      renderTargets();
+      renderPickerList();
+      syncWhitelistToServer();
+      addLog('OK', `已手动添加联系人: ${name}`);
+      toast(`已添加 ${name}`);
+    }
+
+    function removeTarget(id) {
+      const f = state.friends.find(x => x.id === id);
+      if (!f) return;
+      state.friends = state.friends.filter(x => x.id !== id);
+      updateStats();
+      renderTargets();
+      syncWhitelistToServer();
+      addLog('SYS', `已移出白名单: ${f.name}`);
+    }
+
+    function simulateIncomingDM() {
+      const dm = sampleDMs[sampleCursor % sampleDMs.length];
+      sampleCursor++;
+      addIncomingRichDM(dm);
+      toast(`新消息 · ${dm.name}`);
+    }
+
+    // =========================================================
+    // ENGINE SIMULATIONS
+    // =========================================================
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+    function setHdrState(label, busy = false, ram = 14.2) {
+      state.targetRam = ram;
+      const dot = document.getElementById('hdr-dot');
+      const st = document.getElementById('hdr-state');
+      const eq = document.getElementById('console-eq');
+      st.textContent = label;
+      if (busy) {
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-[#F59E0B] led-busy';
+        st.className = 'font-mono-tech text-[9.5px] tracking-wider text-[#F59E0B]';
+        eq.classList.toggle('eq-fast', label === 'RUNNING');
+      } else {
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-[#00E5C3] led-on';
+        st.className = 'font-mono-tech text-[9.5px] tracking-wider text-[#00E5C3]';
+        eq.classList.remove('eq-fast');
+      }
+    }
+
+    function updateStats() {
+      const en = state.friends.filter(f => f.enabled);
+      const done = en.filter(f => f.done).length;
+      document.getElementById('stat-sparks').textContent = `${done}/${en.length}`;
+    }
+
+    async function toggleBurst() {
+      if (state.live) {
+        if (state.running) {
+          await apiPost('/api/abort');
+          return;
+        }
+        const r = await apiPost('/api/burst', { forceAll: false });
+        if (r && !r.ok && r.error) toast(r.error);
+        else if (r && r.skipped) toast('白名单今日均已续火，或请先同步/开启好友续火开关');
+        return;
+      }
+
+      if (state.running) { state.abort = true; addLog('WARN', 'Aborting...'); return; }
+      const pending = state.friends.filter(f => f.enabled && !f.done);
+      if (!pending.length) { toast('今日白名单均已续火'); addLog('OK', 'All targets already done today.'); return; }
+
+      state.running = true;
+      state.abort = false;
+
+      const btn = document.getElementById('btn-burst');
+      const cn = document.getElementById('btn-burst-cn');
+      const en = document.getElementById('btn-burst-en');
+      const wrap = document.getElementById('burst-bar-wrap');
+      const bar = document.getElementById('burst-bar');
+      const pct = document.getElementById('burst-pct');
+      const lbl = document.getElementById('burst-label');
+
+      btn.classList.remove('btn-bi-primary');
+      btn.classList.add('btn-bi-running');
+      cn.textContent = '停止运行';
+      en.textContent = 'STOP';
+      wrap.classList.remove('hidden');
+
+      setHdrState('RUNNING', true, 114.6);
+      addLog('RUN', `Spawning worker (${pending.length} pending)...`);
+      await sleep(550);
+
+      const pool = state.phrases.filter(p => p.active);
+
+      for (let i = 0; i < pending.length; i++) {
+        if (state.abort) break;
+        const f = pending[i];
+        const lo = Math.min(state.delayMin, state.delayMax);
+        const hi = Math.max(state.delayMin, state.delayMax);
+        const waitSec = lo + Math.random() * (hi - lo);
+
+        const p1 = Math.round(((i + 0.35) / pending.length) * 100);
+        bar.style.width = p1 + '%';
+        pct.textContent = p1 + '%';
+        lbl.textContent = `拟人节流 ${waitSec.toFixed(1)}s · 目标 ${f.name}`;
+        addLog('RUN', `Delay ${waitSec.toFixed(1)}s -> ${f.name}`);
+        await sleep(Math.round(waitSec * 1000));
+        if (state.abort) break;
+
+        const msg = pool.length ? pool[Math.floor(Math.random() * pool.length)].text : '来续火花啦';
+        f.done = true;
+        f.streak += 1;
+        updateStats();
+        renderTargets();
+
+        const p2 = Math.round(((i + 1) / pending.length) * 100);
+        bar.style.width = p2 + '%';
+        pct.textContent = p2 + '%';
+        lbl.textContent = `已送达 · ${f.name} (${i + 1}/${pending.length})`;
+        addLog('OK', `${f.name} <- "${msg}" (${f.streak}d)`);
+      }
+
+      addLog(state.abort ? 'WARN' : 'OK', state.abort ? 'Stopped. Worker released.' : 'Done. Worker released.');
+      if (!state.abort) toast('补火完成，已释放内存');
+
+      await sleep(400);
+      setHdrState('STANDBY', false, 14.2);
+      btn.classList.add('btn-bi-primary');
+      btn.classList.remove('btn-bi-running');
+      cn.textContent = '补火';
+      en.textContent = 'RUN BURST';
+      setTimeout(() => wrap.classList.add('hidden'), 1000);
+      state.running = false;
+    }
+
+    async function simulateGameGuard() {
+      if (state.running) return;
+      state.deferred = true;
+      setHdrState('DEFERRED', true, 14.1);
+      addLog('GUARD', 'Fullscreen detected: VALORANT.exe -> deferred');
+      toast('检测到全屏游戏，任务已推迟');
+      await sleep(3000);
+      state.deferred = false;
+      if (!state.running) {
+        setHdrState('STANDBY', false, 14.2);
+        addLog('GUARD', 'Fullscreen exited -> standby');
+      }
+    }
+
+    async function checkSession() {
+      if (state.live) {
+        const r = await apiPost('/api/verify');
+        if (r && !r.ok && r.error) toast(r.error);
+        else toast('正在后台验证抖音登录态...');
+        return;
+      }
+      addLog('SYS', 'Checking session cookie...');
+      await sleep(350);
+      addLog('OK', 'Session valid (0 flags)');
+      toast('登录态正常');
+    }
+
+    function onTitlebarDrag(e) {
+      if (e.button !== 0) return;
+      if (e.target.closest('button, input, a, nav')) return;
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({ cmd: 'drag' }));
+      }
+    }
+
+    function nativeWinAction(action) {
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(JSON.stringify({ cmd: action }));
+      } else {
+        hideToTray();
+      }
+    }
+
+    function hideToTray() {
+      toast('已隐藏至系统托盘 · ALT+SHIFT+F 呼出');
+      addLog('SYS', 'Hidden to tray');
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-text').textContent = msg;
+      el.classList.remove('opacity-0', 'translate-y-2');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('opacity-0', 'translate-y-2'), 2400);
+    }
+
+    // =========================================================
+    // TARGETS & PHRASES
+    // =========================================================
+    function renderTargets() {
+      const q = (document.getElementById('target-search')?.value || '').trim().toLowerCase();
+      const box = document.getElementById('targets-list');
+      const arr = state.friends.filter(f => !q || f.name.toLowerCase().includes(q));
+      if (!arr.length) {
+        box.innerHTML = `<div class="panel-card px-4 py-6 text-center text-[12px] text-[#525A69]">暂无好友，点击上方「同步火花」自动导入，或点「挑选/添加联系人」手动勾选</div>`;
+        return;
+      }
+      box.innerHTML = arr.map(f => {
+        const tag = f.streak ? `${f.streak}d` : (f.sparkStatus || '联系人');
+        return `
+        <div class="panel-card px-3 py-2 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-1.5 h-1.5 rounded-full ${f.done ? 'bg-[#00E5C3]' : (f.enabled ? 'bg-[#F59E0B]' : 'bg-[#525A69]')} shrink-0"></span>
+            <span class="text-[12px] text-[#E8ECF2] truncate">${esc(f.name)}</span>
+            <span class="font-mono-tech text-[10px] ${f.streak || f.sparkStatus ? 'text-[#00E5C3]/85' : 'text-[#525A69]'}">${esc(tag)}</span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            ${!f.done ? `
+              <button onclick="pingFriend(${f.id})" class="px-2 py-0.5 rounded bg-[#00E5C3]/10 border border-[#00E5C3]/40 hover:bg-[#00E5C3]/20 cursor-pointer flex flex-col items-center leading-none">
+                <span class="text-[10px] text-[#E8ECF2]">补火</span>
+                <span class="font-mono-tech text-[7px] text-[#00E5C3]">PING</span>
+              </button>
+            ` : `<span class="font-mono-tech text-[9.5px] text-[#525A69]">DONE</span>`}
+            <div class="switch-track ${f.enabled ? 'checked' : ''}" title="开启/关闭自动续火" onclick="toggleFriend(${f.id})"></div>
+            <button onclick="removeTarget(${f.id})" class="w-5 h-5 rounded flex items-center justify-center text-[#525A69] hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer" title="移出名单">
+              <svg viewBox="0 0 16 16" class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="1.6"><line x1="4" y1="4" x2="12" y2="12"/><line x1="12" y1="4" x2="4" y2="12"/></svg>
+            </button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function toggleFriend(id) {
+      const f = state.friends.find(x => x.id === id);
+      if (!f) return;
+      f.enabled = !f.enabled;
+      updateStats();
+      renderTargets();
+      syncWhitelistToServer();
+      addLog('SYS', `${f.name} 自动续火 -> ${f.enabled ? 'ON' : 'OFF (仅作控制台联系人)'}`);
+    }
+
+    function pingFriend(id) {
+      const f = state.friends.find(x => x.id === id);
+      if (!f) return;
+      if (state.live) {
+        apiPost('/api/burst', { targets: [f.name], forceAll: true }).then(r => {
+          if (r && !r.ok && r.error) toast(r.error);
+        });
+        return;
+      }
+      if (f.done) return;
+      f.done = true;
+      f.streak += 1;
+      updateStats();
+      renderTargets();
+      const pool = state.phrases.filter(p => p.active);
+      const msg = pool.length ? pool[Math.floor(Math.random() * pool.length)].text : '来续火花啦';
+      addLog('OK', `${f.name} <- "${msg}" (${f.streak}d)`);
+    }
+
+    function resetDemo() {
+      state.friends.forEach((f) => { f.done = false; });
+      updateStats();
+      renderTargets();
+      syncWhitelistToServer();
+      addLog('SYS', '今日打卡状态已重置。');
+    }
+
+    function renderPhrases() {
+      const box = document.getElementById('phrases-list');
+      if (!state.phrases.length) {
+        box.innerHTML = `<div class="panel-card px-3 py-4 text-center text-[11.5px] text-[#525A69]">暂无语料，请在上方添加</div>`;
+        return;
+      }
+      box.innerHTML = state.phrases.map(p => `
+        <div class="panel-card px-3 py-2 flex items-center justify-between gap-2">
+          <span class="text-[12px] ${p.active ? 'text-[#E8ECF2]' : 'text-[#525A69] line-through'} break-all">${esc(p.text)}</span>
+          <div class="flex items-center gap-2 shrink-0">
+            <div class="switch-track ${p.active ? 'checked' : ''}" onclick="togglePhrase(${p.id})"></div>
+            <button onclick="removePhrase(${p.id})" class="w-5 h-5 rounded flex items-center justify-center text-[#525A69] hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer" title="删除">
+              <svg viewBox="0 0 16 16" class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="1.6"><line x1="4" y1="4" x2="12" y2="12"/><line x1="12" y1="4" x2="4" y2="12"/></svg>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function togglePhrase(id) {
+      const p = state.phrases.find(x => x.id === id);
+      if (!p) return;
+      p.active = !p.active;
+      renderPhrases();
+      persistConfig({ phrases: state.phrases });
+    }
+
+    function addPhrase() {
+      const inp = document.getElementById('phrase-input');
+      const v = inp.value.trim();
+      if (!v) return;
+      state.phrases.push({ id: Date.now(), text: v, active: true });
+      inp.value = '';
+      renderPhrases();
+      persistConfig({ phrases: state.phrases });
+      addLog('OK', `Added phrase: "${v}"`);
+    }
+
+    function removePhrase(id) {
+      state.phrases = state.phrases.filter(x => x.id !== id);
+      renderPhrases();
+      persistConfig({ phrases: state.phrases });
+      addLog('SYS', 'Removed phrase.');
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      initSmoothSliders();
+      initTimeSliders();
+      initConsoleInput();
+      selectApiProvider('deepseek', true);
+      updateStats();
+      renderTargets();
+      renderPhrases();
+      drawWave();
+      startTelemetry();
+      positionTabIndicator();
+
+      const liveConnected = await connectLiveBackend();
+      if (!liveConnected) {
+        addLog('SYS', 'IGNITE v2.4 (预览模式) · Powered by Z1e');
+        addLog('OK', 'Type "help" for commands');
+        addIncomingRichDM({ name: '林小满', type: 'text', text: '晚上打瓦吗？😂' });
+        addIncomingRichDM({ name: '陈泽', type: 'video', author: '@电竞集锦', title: '离谱残局 1v5 丝血翻盘', duration: '00:28' });
+      }
+
+      runBoot();
+    });
+  </script>
+</body>
+</html>

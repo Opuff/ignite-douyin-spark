@@ -1,0 +1,35 @@
+{
+  "baseUrl": "https://www.douyin.com/",
+  "authCookieNames": [
+    "sessionid",
+    "sessionid_ss",
+    "sid_tt",
+    "uid_tt"
+  ],
+  "chatEntrySelectors": [
+    "[data-e2e='im-entry']",
+    "button:has-text('私信')",
+    "div:has-text('私信') >> visible=true",
+    "[aria-label*='私信']"
+  ],
+  "captchaIndicators": [
+    "#captcha_container",
+    "iframe[src*='captcha']",
+    ".captcha_verify_container",
+    "text=请完成下列验证",
+    "text=向右滑动完成拼图"
+  ],
+  "conversationItemSelectors": [
+    "[data-e2e='im-conversation-item']",
+    "[class*='conversation-item']",
+    "[class*='session-item']",
+    "[role='listitem']"
+  ],
+  "messageInputSelectors": [
+    "[data-e2e='im-input-editor']",
+    "[contenteditable='true'][role='textbox']",
+    ".DraftEditor-root [contenteditable='true']",
+    "div[contenteditable='true']"
+  ]
+}
+
